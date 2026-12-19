@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123b32"><link rel="manifest" href="manifest.json"><title>Milkana • Return Register</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{--green:#174b3d;--green2:#236653;--mint:#eaf4ef;--bg:#f4f7f5;--ink:#17231f;--muted:#6b7771;--line:#e1e8e3;--white:#fff;--red:#a33d35;--amber:#8a5b12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#123b32,#236653);color:white;padding:20px 16px 18px}
+.head{max-width:1080px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.sub{font-size:12px;opacity:.8;margin-top:3px}
+.pill{border:1px solid #ffffff55;border-radius:30px;padding:6px 10px;font-size:11px;white-space:nowrap}
+nav{max-width:1080px;margin:0 auto;padding:10px 12px;display:flex;gap:7px;overflow:auto;background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{border:0;background:transparent;color:var(--muted);padding:10px 13px;border-radius:9px;font-weight:650;white-space:nowrap;cursor:pointer}
+nav button.active{background:var(--mint);color:var(--green)}
+main{max-width:1080px;margin:18px auto;padding:0 14px 40px}
+.panel{display:none}.panel.active{display:block}
+h2{font-size:20px;margin:4px 0 5px}.hint{color:var(--muted);font-size:13px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card,.box{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:0 2px 8px #163b2b08}
+.metric .k{color:var(--muted);font-size:12px}.metric .v{font-size:24px;font-weight:800;margin-top:5px}.metric .note{font-size:11px;color:var(--muted);margin-top:2px}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:150px}
+label{font-size:12px;font-weight:700;color:#53615a}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d7e0da;border-radius:9px;background:white;color:var(--ink);font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #23665318}
+button{font:inherit}.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--green);color:white;font-weight:700;cursor:pointer}
+.btn.secondary{background:var(--mint);color:var(--green)}.btn.light{background:#f0f3f1;color:#35443d}.btn.danger{background:#fff0ee;color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.section{margin-top:15px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.section-head h3{font-size:16px;margin:0}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px;background:white}
+table{border-collapse:collapse;width:100%;min-width:600px}th,td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{background:#f7faf8;color:#53615a;font-size:11px;text-transform:uppercase;letter-spacing:.3px}tr:last-child td{border-bottom:0}
+.qty{max-width:90px;padding:8px}.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.small{font-size:12px;color:var(--muted)}.totals{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.totalchip{background:var(--mint);color:var(--green);padding:8px 11px;border-radius:9px;font-size:12px;font-weight:700}
+.shop-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.shop-option{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;cursor:pointer;text-align:left}.shop-option.selected{border-color:var(--green2);background:var(--mint)}.shop-option strong{display:block}.shop-option span{font-size:11px;color:var(--muted)}
+.notice{background:#fff8e8;border:1px solid #f1dfb8;color:#745014;padding:11px 13px;border-radius:10px;font-size:12px;margin-top:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{display:inline-block;border-radius:20px;padding:3px 8px;background:#edf2ee;color:#53615a;font-size:11px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-list{grid-template-columns:repeat(2,minmax(0,1fr))}.metric .v{font-size:21px}.head{align-items:flex-start}.pill{font-size:10px}}
+@media(max-width:420px){.grid{gap:8px}.card{padding:12px}.shop-list{grid-template-columns:1fr 1fr}.field{min-width:130px}}
+.box{margin-bottom:0}.section{margin-top:12px}.btn.full{width:100%}
+.metric.hl{background:var(--green);color:#fff}.metric.hl .k{color:#cfe5dc}
+.login{max-width:340px;margin:12vh auto;padding:22px}.login h1{text-align:center;color:var(--green);letter-spacing:2px;margin:0 0 4px}
+.err{color:var(--red);font-size:12px;min-height:18px}
+.check{display:flex;gap:9px;align-items:center;font-size:13px;margin:12px 0;font-weight:600}.check input{width:20px;height:20px;flex:none}
+.rowitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.rowitem:last-child{border:0}
+.acts{display:flex;gap:6px;flex:none}.acts .btn{padding:8px 11px;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sum{background:var(--mint);border-radius:10px;padding:10px;margin-top:12px}.sum div{display:flex;justify-content:space-between;padding:3px 0}.bal{color:var(--red);font-weight:800}
+.qty{max-width:none;width:64px;text-align:center;padding:9px 4px}
+.modal{display:none;position:fixed;inset:0;background:#000a;z-index:20;overflow:auto;padding:14px}.modal.on{display:block}
+.sheet{background:#fff;max-width:380px;margin:4vh auto;border-radius:12px;padding:16px}
+.rc{font:13px/1.4 "Courier New",monospace;color:#000}.rc hr{border:0;border-top:1px dashed #000;margin:6px 0}.rc .c{text-align:center}.rc .l{display:flex;justify-content:space-between;gap:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17231f;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:40;display:none;max-width:90%}
+#pdfbox{position:fixed;left:-9999px;top:0;width:760px;background:#fff;color:#000;font:12px/1.4 Arial,"Noto Sans Malayalam",sans-serif;padding:16px}
+#pdfbox table{min-width:0;width:100%}#pdfbox th,#pdfbox td{border:1px solid #999;padding:4px 6px;font-size:11px;text-transform:none;background:#fff;color:#000}#pdfbox th{background:#eee}
+#pdfbox h2{margin:0}#pdfbox h4{margin:14px 0 4px;background:#174b3d;color:#fff;padding:4px 8px}
+#thermal{display:none}
+@media print{body>*{display:none!important}body.th #thermal{display:block!important;width:72mm}body.pd #pdfbox{display:block!important;position:static;width:auto}@page{margin:4mm}}
+main{padding-bottom:110px}
+.bnav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:8;padding-bottom:env(safe-area-inset-bottom,0)}
+.bnav-in{display:flex;max-width:900px;margin:auto}
+.bnav button{flex:1;border:0;background:none;padding:8px 2px 9px;font:inherit;font-size:11px;font-weight:650;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.bnav .ic{font-size:20px;line-height:1.1}.bnav button.active{color:var(--green)}
+.bnav .fab{color:var(--green)}.bnav .fab .ic{background:var(--green);color:#fff;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin-top:-24px;border:4px solid #fff;box-shadow:0 4px 12px #123b3255}
+.seg{display:flex;background:#e4ece8;border-radius:12px;padding:4px}.seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}.seg button.on{background:#fff;color:var(--green);box-shadow:0 1px 4px #0002}
+.daystrip{display:flex;align-items:center;gap:8px;margin:12px 0}.daystrip .arr{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px;color:var(--green);cursor:pointer}
+.datepick{flex:1;position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden}.datepick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;border:0}
+.hero{background:linear-gradient(135deg,#123b32,#236653);color:#fff;border-radius:16px;padding:16px}.hero .k{font-size:12px;opacity:.85}.hero .v{font-size:30px;font-weight:800;margin:2px 0 12px}
+.sub3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sub3 div{background:#ffffff1c;border-radius:10px;padding:8px}.sub3 small{display:block;font-size:10px;opacity:.85}.sub3 b{font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;border-top:3px solid var(--green2)}.tile small{color:var(--muted);font-size:11px;display:block}.tile b{font-size:22px}.tile.r{border-top-color:#e0a23a}.tile.f{border-top-color:#c0524a}
+.mon{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mon .tile b{font-size:18px}
+.bar{height:6px;background:#e8efeb;border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--green2);border-radius:4px}
+.chips{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}.chips button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}.chips button.on{background:var(--mint);color:var(--green);border-color:var(--green2)}
+.dayrow{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.dayrow:last-child{border:0}.dayrow .t{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+#ht{min-width:0}#ht th,#ht td{padding:8px 6px}.chips{margin-top:12px}
+body{background:#f2f6f4}
+.btn{min-height:44px;transition:transform .08s,opacity .15s}.btn:active{transform:scale(.97);opacity:.9}
+input,select{min-height:44px}
+.box,.card{box-shadow:0 1px 2px #123b3210,0 6px 18px #123b320a}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#6b7771;margin:16px 2px 8px}
+.tile em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:2px}
+.tile small{font-weight:600}
+.hero{box-shadow:0 8px 24px #123b3233}
+.seg{box-shadow:inset 0 0 0 1px #d7e3dd}
+.bnav{box-shadow:0 -4px 18px #123b3214}
+h2{font-size:21px}
+table td,table th{white-space:nowrap}
+#rtab,#ctab{min-width:0}#rtab th,#rtab td,#ctab th,#ctab td{padding:8px 6px;font-size:12px}
+@media(max-width:380px){.tile b{font-size:19px}}
+body{background:#f1f5f3}
+header{padding:18px 16px 20px;border-radius:0 0 22px 22px;box-shadow:0 6px 18px #123b3233}
+.brand{font-size:22px;letter-spacing:1.2px}
+.box,.card{border-radius:16px;box-shadow:0 2px 10px #163b2b0d}
+.sect{font-size:13px;font-weight:800;color:#41524a;margin:18px 0 8px;letter-spacing:.3px;text-transform:uppercase}
+.sect span{font-weight:500;text-transform:none;color:var(--muted)}
+.owe{background:var(--mint);border-radius:14px;padding:14px;margin:12px 0;text-align:center}.owe small{display:block;color:#41524a}.owe b{font-size:30px;color:var(--green)}.owe.red b{color:var(--red)}
+.hero .help{font-size:11px;opacity:.8;margin-top:10px}
+.tile em{display:block;font-style:normal;font-size:10px;color:var(--muted);margin-top:2px;line-height:1.25}
+.pill{padding:8px 14px;font-size:12px;font-weight:700}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.dl .btn{padding:14px 8px;font-size:14px}
+.txrow b.in{color:#1f7a4d}.txrow b.out{color:var(--red)}
+.ghead td{background:#eef5f1;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--green);padding:7px 8px}
+.selbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--mint);border:1px solid #cfe3d9;border-radius:12px;padding:10px 12px}.selbar b{font-size:16px}
+.sres{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.sres:empty{display:none}
+.sres .sr{display:block;width:100%;text-align:left;padding:13px 12px;border:0;border-bottom:1px solid var(--line);background:#fff;font:inherit;cursor:pointer;color:var(--ink)}.sres .sr:last-child{border:0}.sres .sr:active{background:var(--mint)}.sres .sr.new{color:var(--green);font-weight:700}
+.rec{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rec button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.rec .lab{font-size:11px;color:var(--muted);width:100%}
+.importbar{background:#fff8e6;border:1px solid #f0dca0;border-radius:14px;padding:14px;margin-bottom:12px}.importbar b{display:block;margin-bottom:6px}
+#er td,#er th{white-space:normal}.ghead td{white-space:normal!important}#er .qty{width:58px}.etable th{padding:9px 4px;font-size:10px;letter-spacing:0}#er td{padding:8px 4px}#er .qty{width:54px;padding:9px 2px}.etable td:first-child,.etable th:first-child{padding-left:8px}#bm .sheet{background:#e7ecea;padding:18px 14px 16px}
+#rcv{background:#fff;max-width:300px;margin:0 auto;padding:18px 16px 22px;font:15px/1.5 "Courier New",monospace;box-shadow:0 3px 12px #0003;border-radius:3px 3px 0 0;position:relative}
+#rcv .l{padding:2px 0;font-size:15px}#rcv .l span{padding-right:8px}#rcv hr{border-top:1px dashed #555;margin:9px 0}#rcv .c{padding:1px 0}
+#rcv::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:10px;background:linear-gradient(135deg,#fff 5px,transparent 0) 0 0/12px 10px,linear-gradient(225deg,#fff 5px,transparent 0) 0 0/12px 10px}
+#bm .two{margin-top:22px}
+.sub3{grid-template-columns:repeat(2,1fr)}#ht th,#ht td{padding:8px 3px;font-size:12px}#ht th:first-child,#ht td:first-child{padding-left:6px}.hero[data-a],.tile[data-a]{cursor:pointer}.tile[data-a]{position:relative}.tile[data-a]::after{content:"›";position:absolute;right:10px;top:6px;color:#9aa8a1;font-size:20px}.tapnote{font-size:11px;opacity:.85;margin-top:10px}#dm .sheet{padding:16px}#dclose{white-space:nowrap;flex:none}#dtitle{font-size:17px;line-height:1.25}#dm .rowitem:active{background:var(--mint)}.t4{grid-template-columns:repeat(4,1fr);gap:6px}.t4 .tile{padding:8px 6px}.t4 .tile b{font-size:20px}.t4 .tile small{font-size:10px}.t4 .tile em{font-size:9px}.t4 .tile[data-a]::after{display:none}.tile.d{border-top-color:#8e6bbf}#er .qty{width:44px;padding:9px 0;font-size:15px;text-align:center}#er td{padding:8px 2px}.etable th{padding:9px 2px;font-size:9.5px}.etable td:first-child,.etable th:first-child{padding-left:8px;min-width:70px}</style></head><body>
+<div id="loginView"><div class="box login"><h1>MILKANA</h1><p class="small" style="text-align:center;margin:0 0 14px">Return • Replacement • Shop Accounts</p>
+<div class="field"><label>User ID</label><input id="lu" autocapitalize="none" autocomplete="username"></div>
+<div class="field" style="margin-top:10px"><label>Password</label><input id="lp" type="password" autocomplete="current-password"></div>
+<div class="err" id="le"></div><button class="btn full" id="lbtn">Login</button></div></div>
+
+<div id="appView" style="display:none">
+<header><div class="head"><div><div class="brand" id="brand">MILKANA</div><div class="sub">Return • Replacement • Shop Accounts</div></div>
+<div style="display:flex;gap:8px;align-items:center"><span class="pill" id="cst" style="display:none"></span><button class="pill" id="gear" aria-label="Settings">⚙ Settings</button></div></div></header>
+<main>
+<div class="notice" id="memwarn" style="display:none">⚠ This browser is blocking storage, so data will be lost when the page closes. Open the file directly in Chrome, and use Backup.</div>
+
+<section id="home" class="panel active">
+<div id="importbar"></div>
+<div class="seg" id="segs"><button data-v="day" class="on">📅 One day</button><button data-v="all">🗓 Between dates</button></div>
+<div id="dayv"><div class="daystrip"><button class="arr" id="dprev" aria-label="Previous day">‹</button><label class="datepick"><span id="dlabel"></span><input type="date" id="dd"></label><button class="arr" id="dnext" aria-label="Next day">›</button></div><div id="dayb"></div></div>
+<div id="allv" style="display:none">
+<div class="box"><div class="row"><div class="field"><label>From date</label><input type="date" id="rf"></div><div class="field"><label>To date</label><input type="date" id="rt"></div></div>
+<div class="chips" id="pers" style="margin:12px 0 0"><button data-p="today">Today</button><button data-p="7">Last 7 days</button><button data-p="month" class="on">This month</button><button data-p="all">Everything</button></div></div>
+<div id="allb" style="margin-top:12px"></div></div>
+</section>
+
+<section id="entry" class="panel">
+<h2>New Entry</h2><p class="hint">1. Choose shop → 2. Enter items → 3. Save</p>
+<div class="box"><div class="field"><label>Date</label><input type="date" id="ed"></div><div id="edwarn"></div>
+<div class="section-head" style="margin-top:15px"><h3>Shop</h3></div>
+<div id="selbar"></div>
+<div class="field" style="margin-top:8px"><input id="shopq" placeholder="🔍 Search shop name…" autocomplete="off"></div>
+<div id="sres" class="sres"></div><div id="srecent"></div></div>
+<div class="box section"><div class="section-head"><h3>Items</h3><span class="small" id="eold"></span></div>
+<input id="eiq" placeholder="🔍 Search item…" autocomplete="off"><div class="chips" id="emodes" style="margin:10px 0"><button data-m="all" class="on">All items</button><button data-m="co">Company items</button><button data-m="in">Entered</button></div>
+<div class="tablewrap"><table class="etable" style="min-width:0"><thead><tr><th>Item</th><th>Replace</th><th>Return</th><th>Fungus</th><th>Damaged</th></tr></thead><tbody id="er"></tbody></table></div>
+<div class="small" style="margin-top:10px">Replace, Fungus and Damaged: new goods are given, no money is cut. Damaged is your own loss (company does not pay). Return: goods taken back, money is cut from the shop's credit.</div>
+<div class="totals"><span class="totalchip" id="c1">Replacement: 0</span><span class="totalchip" id="c2">Return: 0</span><span class="totalchip" id="c3">Fungus: 0</span><span class="totalchip" id="c4">Damaged: 0</span></div></div>
+<div class="box section"><div class="section-head"><h3>Money (optional)</h3></div>
+<div class="row"><div class="field"><label>Bill amount (₹)</label><input type="number" inputmode="decimal" min="0" id="eb" placeholder="0"></div><div class="field"><label>Received now (₹)</label><input type="number" inputmode="decimal" min="0" id="ep" placeholder="0"></div></div>
+<div class="field" style="margin-top:10px"><label>Returned goods – money cut (₹)</label><input type="number" inputmode="decimal" min="0" id="erv" placeholder="0"><div class="small" style="margin-top:4px">Automatic: returned quantity × selling price. You can change it.</div></div>
+<div class="sum"><div><span>Shop owed before</span><b id="s1">₹0</b></div><div><span>+ This bill</span><b id="s2">₹0</b></div><div><span>− Returned goods</span><b id="s5">₹0</b></div><div><span>− Received now</span><b id="s3">₹0</b></div><div><span>Shop owes now</span><b class="bal" id="s4">₹0</b></div></div></div>
+<div class="actions"><button class="btn" id="sv">Save &amp; Show Bill</button><button class="btn light" id="clr">Clear</button></div>
+</section>
+
+<section id="shops" class="panel"><h2>Shops</h2><p class="hint">Add each shop once. If a shop already owes you money, enter it as previous credit.</p>
+<div class="box"><div class="field"><label>Shop name</label><input id="sn" placeholder="Enter shop name"></div>
+<div class="field" style="margin-top:10px"><label>Previous credit already owed (₹)</label><input id="sob" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+<div class="small" id="obtotal" style="margin-top:8px"></div>
+<div class="actions"><button class="btn" id="sadd">＋ Add Shop</button></div></div>
+<div class="section box"><div class="section-head"><h3>Your shops</h3><span class="badge" id="shopCount"></span></div><div class="sum" id="obsum" style="margin:0 0 10px"></div><input id="shq" placeholder="🔍 Search shops…" autocomplete="off" style="margin-bottom:6px"><div id="sl"></div></div></section>
+
+<section id="items" class="panel"><h2>Items</h2><p class="hint">Purchase price is used in reports only – it is never printed on the customer bill.</p>
+<div class="box"><div class="field"><label>Item name</label><input id="in" placeholder="e.g. Cream Bun"></div>
+<div class="row" style="margin-top:10px"><div class="field"><label>Purchase price (₹) – company pays this</label><input id="ip" type="number" inputmode="decimal" min="0"></div><div class="field"><label>Selling price (₹) – cut on Return</label><input id="isp" type="number" inputmode="decimal" min="0"></div></div>
+<label class="check"><input type="checkbox" id="ic"> Company pays for Return of this item (Fungus is always paid)</label>
+<div class="actions" style="margin-top:0"><button class="btn" id="ib">＋ Add Item</button><button class="btn light" id="ix" style="display:none">Cancel edit</button></div></div>
+<div class="section box"><div class="section-head"><h3>Your items</h3><span class="badge" id="itemCount"></span></div><input id="iq" placeholder="🔍 Search items…" autocomplete="off" style="margin-bottom:6px"><div id="il"></div></div></section>
+
+<section id="accounts" class="panel"><h2>Shop Credit</h2><p class="hint">Credit means money a shop still has to pay you. Record what they paid, or add more that they owe.</p>
+<div class="box"><div class="field"><label>Shop</label><input type="hidden" id="as"><div id="asbar"></div><input id="asq" placeholder="🔍 Search shop name…" autocomplete="off" style="margin-top:6px"><div id="asres" class="sres"></div></div>
+<div class="owe" id="owe"><small>Choose a shop</small><b>₹0</b></div>
+<div class="row"><div class="field"><label>Amount (₹)</label><input type="number" inputmode="decimal" min="0" id="aa" placeholder="0"></div><div class="field"><label>Date</label><input type="date" id="ad"></div></div>
+<div class="field" style="margin-top:10px"><label>Note (optional)</label><input id="an" placeholder="e.g. cash, GPay"></div>
+<div class="actions"><button class="btn" id="apay">💰 Shop paid me</button><button class="btn secondary" id="abill">➕ Shop owes more</button></div>
+<div class="actions" style="margin-top:8px"><button class="btn light" id="aclose">✔ Close account (full payment)</button><button class="btn light" id="aob">Edit previous credit</button></div></div>
+<div class="section box"><div class="section-head"><h3>History</h3></div><div id="ah"></div></div></section>
+
+<section id="settings" class="panel"><h2>Settings</h2><p class="hint">Everything you may need to set up.</p>
+<div class="box"><div class="section-head"><h3>🏷 Shop details on bill</h3></div>
+<div class="field"><label>Business name</label><input id="bz"></div>
+<div class="field" style="margin-top:10px"><label>Address / phone (optional)</label><input id="ba"></div>
+<div class="field" style="margin-top:10px"><label>Heading on bill (you can type Malayalam)</label><input id="bh"></div>
+<div class="field" style="margin-top:10px"><label>Bottom message (optional)</label><input id="bf"></div>
+<div class="actions"><button class="btn" id="bsave">Save details</button></div></div>
+
+<div class="section box"><div class="section-head"><h3>🖨 Bluetooth printer</h3><span class="badge" id="pname">Not connected</span></div>
+<div class="field"><label>Print method</label><select id="pmode"><option value="ble">Bluetooth directly from this website</option><option value="rawbt">RawBT app (works with most Bluetooth printers)</option><option value="system">Phone print dialog</option></select></div>
+<div class="row" style="margin-top:10px"><div class="field"><label>Paper width</label><select id="ppw"><option value="58">58 mm</option><option value="80">80 mm</option></select></div><div class="field"><label>Copies</label><select id="pcopies"><option>1</option><option>2</option><option>3</option></select></div><div class="field"><label>Extra feed</label><select id="pfeed"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option></select></div></div>
+<div class="actions"><button class="btn" id="pconn">Connect printer</button><button class="btn secondary" id="ptest">Test print</button></div>
+<p class="small" id="phelp" style="margin:10px 0 0">Switch the printer on, tap Connect printer and choose it from the list. Needs Chrome on Android. If your printer is not listed, choose the RawBT method.</p></div>
+
+<div class="section box"><div class="section-head"><h3>📥 Shops &amp; items list</h3></div><p class="small" id="seedinfo" style="margin:0 0 8px"></p><div class="actions" style="margin-top:0"><button class="btn" id="seedbtn">Import shops &amp; items</button></div></div>
+
+<div class="section box"><div class="section-head"><h3>☁ Cloud storage</h3><span class="badge" id="cbadge">Not connected</span></div>
+<div id="cform">
+<div class="field"><label>Service</label><select id="ctype"><option value="firebase">Firebase Realtime Database</option><option value="custom">Custom API (e.g. MongoDB via your own server)</option></select></div>
+<div class="field" style="margin-top:10px"><label id="curll">Database URL</label><input id="curl" autocapitalize="none"></div>
+<div class="field" style="margin-top:10px"><label id="ckl">Database secret (optional)</label><input id="ckey" type="password" autocomplete="off"></div>
+<div class="actions"><button class="btn" id="cconn">Connect</button></div>
+<p class="small" style="margin:10px 0 0">Set up once – it reconnects and syncs automatically. Without network, data is saved on the phone and uploaded later.</p></div>
+<div id="cinfo" style="display:none"><div class="small" id="chost"></div><div class="small" id="csync" style="margin-top:4px"></div>
+<div class="actions"><button class="btn secondary" id="csyncnow">Sync now</button><button class="btn danger" id="cdisc">Disconnect</button></div></div></div>
+
+<div class="section box"><div class="section-head"><h3>📱 Phone storage</h3></div>
+<div class="field"><label>After data is uploaded to the cloud</label><select id="keep"><option value="0">Keep everything on this phone</option><option value="30">Keep last 30 days only</option><option value="7">Keep last 7 days only</option></select></div>
+<p class="small" style="margin:8px 0 0">Needs cloud storage. Older days are removed from the phone only after they are safely in the cloud. Balances stay correct.</p></div>
+
+<div class="section box"><div class="section-head"><h3>🔐 Login</h3></div>
+<div class="field"><label>Current password</label><input id="cpw" type="password" autocomplete="off"></div>
+<div class="row" style="margin-top:10px"><div class="field"><label>New user ID (optional)</label><input id="nu" autocapitalize="none"></div><div class="field"><label>New password (optional)</label><input id="np" type="password" autocomplete="off"></div></div>
+<div class="actions"><button class="btn" id="cp">Update login</button><button class="btn light" id="outbtn">Logout</button></div></div>
+
+<div class="section box"><div class="section-head"><h3>💾 Backup</h3></div>
+<div class="actions" style="margin-top:0"><button class="btn secondary" id="bk">Backup data</button><button class="btn light" id="rs">Restore backup</button></div>
+<input type="file" id="rf2" accept=".json" style="display:none">
+<div class="small" id="autoinfo" style="margin-top:10px"></div><button class="btn light" id="autobk" style="margin-top:6px">Restore automatic copy</button></div>
+
+<div class="section box"><div class="section-head"><h3>⚠ Erase</h3></div>
+<p class="small" style="margin:0 0 8px">Removes shops, items and entries from this phone. If cloud is connected they download again.</p>
+<button class="btn danger" id="erase">Erase data on this phone</button></div>
+</section>
+</main>
+<div class="bnav"><div class="bnav-in">
+<button class="active" data-tab="home"><span class="ic">🏠</span>Dashboard</button><button data-tab="items"><span class="ic">📦</span>Items</button><button class="fab" data-tab="entry"><span class="ic">＋</span>New Entry</button><button data-tab="shops"><span class="ic">🏪</span>Shops</button><button data-tab="accounts"><span class="ic">💳</span>Credit</button>
+</div></div></div>
+
+<div class="modal" id="bm"><div class="sheet"><div class="rc" id="rcv"></div><div class="two"><button class="btn danger" id="bclose">Close</button><button class="btn" id="bprint">🖨 Print</button></div></div></div>
+<div class="modal" id="cm"><div class="sheet"><p id="cmsg" style="margin-top:0"></p><div class="two"><button class="btn light" id="cno">Cancel</button><button class="btn danger" id="cyes">Yes</button></div></div></div>
+<div class="modal" id="pm"><div class="sheet"><p style="margin-top:0"><b id="pmt">Enter password</b><br><span class="small" id="pms"></span></p><input id="pmi" type="password" placeholder="Password" autocomplete="off"><div class="err" id="pme"></div><div class="two"><button class="btn light" id="pmno">Cancel</button><button class="btn danger" id="pmyes">Confirm</button></div></div></div>
+<div class="modal" id="om"><div class="sheet"><p style="margin-top:0"><b id="omt">Previous credit</b><br><span class="small">Credit this shop already owed before you started using the app.</span></p><input id="omi" type="number" inputmode="decimal" min="0" placeholder="0"><div class="two"><button class="btn light" id="omno">Cancel</button><button class="btn" id="omyes">Save</button></div></div></div>
+<div class="modal" id="dm"><div class="sheet" style="max-width:520px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="dtitle" style="font-size:18px"></b><button class="btn light" id="dclose" style="padding:8px 14px">✕ Close</button></div><div class="small" id="dsub" style="margin:4px 0 10px"></div><input id="dq" placeholder="🔍 Search shop or item…" autocomplete="off"><div id="dbody" style="margin-top:8px"></div></div></div>
+<div id="toast"></div><div id="thermal" class="rc"></div><div id="pdfbox"></div>
+<script>
+const K='milkana_register_v2',$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),lds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>lds(new Date());
+const addDays=(ds,n)=>{const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return lds(d)};
+const fm=n=>(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const rs=n=>'₹'+fm(n);
+const dfmt=d=>d.split('-').reverse().join('-');
+const dayLabel=d=>d===today()?'Today · '+dfmt(d):d===addDays(today(),-1)?'Yesterday · '+dfmt(d):new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+let REV=0;let _t=0;const now=()=>(_t=Math.max(Date.now(),_t+1));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.codePointAt(0))>>>0;return h.toString(36)};
+const sid=n=>'s_'+hash(n.trim().toLowerCase()),iid=n=>'i_'+hash(n.trim().toLowerCase());
+const arr=x=>Array.isArray(x)?x.filter(Boolean):(x&&typeof x==='object'?Object.values(x).filter(Boolean):[]);
+const CFG0={biz:'MILKANA',addr:'',head:'RETURN ITEMS',foot:'',pmode:(typeof navigator!=='undefined'&&navigator.bluetooth)?'ble':'system',ppw:'58',feed:3,copies:1,prName:'',prId:''};
+function normDb(d){d=d||{};d.user=d.user||'milkana';d.pw=d.pw||'1234';
+  d.shops=arr(d.shops);d.items=arr(d.items);d.tx=arr(d.tx);d.del=d.del&&typeof d.del==='object'?d.del:{};d.pre=d.pre&&typeof d.pre==='object'?d.pre:{};d.keep=+d.keep||0;d.updated=+d.updated||0;
+  d.cfg=Object.assign({},CFG0,d.cfg||{});
+  d.shops.forEach(s=>{s.ob=+s.ob||0;s.u=+s.u||1});d.items.forEach(i=>{i.u=+i.u||1;i.price=+i.price||0;i.rk=+i.rk||1000;i.sp=+i.sp||0});d.tx.forEach(x=>{x.u=+x.u||1;x.amt=+x.amt||0});
+  const m={};arr(d.entries).forEach(e=>{e.rows=arr(e.rows);e.bill=+e.bill||0;e.paid=+e.paid||0;e.rv=+e.rv||0;e.u=+e.u||1;e.id=e.shop+'_'+e.date;if(!m[e.id]||e.u>m[e.id].u)m[e.id]=e});
+  d.entries=Object.values(m);return d}
+let db=null,_raw=null;try{_raw=localStorage.getItem(K);db=JSON.parse(_raw)}catch(e){if(_raw){try{localStorage.setItem(K+'_corrupt',_raw)}catch(_){}}}
+db=normDb(db);
+function persist(){REV++;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){try{localStorage.removeItem(K+'_auto');localStorage.setItem(K,JSON.stringify(db))}catch(e2){$('memwarn').style.display='block'}}}
+function autoBackup(){try{const t=today(),cur=JSON.parse(localStorage.getItem(K+'_auto')||'null');if(cur&&cur.d===t)return;const x=JSON.stringify(db);if(x.length>1500000)return;localStorage.setItem(K+'_auto',JSON.stringify({d:t,s:x}))}catch(e){}}
+function save(){db.updated=now();persist();if(cloud){dirty=true;cstat('☁ Saved on phone – syncing…');clearTimeout(pushT);pushT=setTimeout(syncNow,600)}}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
+function ask(msg,yes){$('cmsg').textContent=msg;$('cm').classList.add('on');$('cyes').onclick=()=>{$('cm').classList.remove('on');yes()};$('cno').onclick=()=>$('cm').classList.remove('on')}
+function askPw(title,sub,ok){$('pmt').textContent=title;$('pms').textContent=sub;$('pmi').value='';$('pme').textContent='';$('pm').classList.add('on');$('pmi').focus();
+  $('pmyes').onclick=()=>{if($('pmi').value!==db.pw){$('pme').textContent='Wrong password';return}$('pm').classList.remove('on');ok()}}
+$('pmno').onclick=()=>$('pm').classList.remove('on');
+$('pmi').addEventListener('keydown',e=>{if(e.key==='Enter')$('pmyes').click()});
+const touch=r=>{r.u=now();return r};
+function rmRec(coll,id){db[coll]=db[coll].filter(r=>r.id!==id);db.del[id]=now()}
+
+/* built-in shop & item list (imported from Party Report / items sheet) */
+const SEED_SHOPS=["Return", "a to z ninthikallu", "A Y M Genaral Store", "A&S Bakery kolichal", "Aamees Bakery panathur", "Aayush Bakery", "ABC Bakers Nellyadi", "Achayan store", "Adarsha general store", "Aishwarya sweets", "Ajay hotel", "Akm store", "Akshaya bakety &sweet", "Al Ameen store", "Al Ameen. Store", "Al bukhari (kannatipara)", "Alakamanjalu store", "alfa bazar", "Aliza store mucchirapadavu", "Altaz Bakary", "AMS Bakery. Puttur", "Ananya sweets", "Anugraha Bakeri nintikkallu", "AR store poovadukka", "AR super market", "Arafa Center", "Arafa store", "AS Bhat Genaral store", "as enterprises", "AS. Store", "Asha store", "ashmith stores motta", "Ashwathi bakery balanthode", "AV store", "Ave mariya super store", "AYM janaral store", "b6h", "BA supper store", "Badriya super bazar", "Bake Master", "Balaji store", "Bangalire iyyengar bakery", "Bar op", "Basmala city mart", "Bavikkara super market", "Bedekar cornar Bakery", "bharath bellare", "Bharathi sweets", "Bhargavi sweets", "Bhramari Genaral store", "big Bake vittla", "big bakes", "bismilla general Store", "Bismillah store", "Blu moon Bakery", "Blue moon Bakery", "BM Genaral store", "Bombay store", "Bramari Genaral Store", "BTK Treders", "Buy fresh family market", "Bythedkka store", "C k sun,s", "C. M. M stores", "Cash Sale", "Central mart", "Ch stores manimoola", "Chats juice magic", "chili,s mart Sullia", "Choice Land", "Choose Bakery", "Ciizen M p stores", "City Bazar", "city Sweets", "Cityzen MP store", "ck sons", "ck traders", "CM mini supper market", "CM store", "CM stote karmanthodi", "cmm lemon soda", "Corner Bakery", "Corner bakery 1", "cre", "Crown Bekery panathoor", "Crown Bekery panathur", "cstmr", "D. H. K bike workshop", "Daily fresh", "daksin coast", "Davath general stores", "Deluxe Cool Parlour", "Dithya Bakers", "Dream Bakeri", "Dreme Bekery malakkallu", "E & Bakery", "e backery", "E.Bakery", "easy bazar ninthikallu", "Eleppan store", "every day guthigar", "Finds Mart", "Five star sweet&cool", "Food way cafe padappu", "Freinds sweet cooldrinks", "Frends store vellakunnu", "Frends sweet paychar", "Fresh market", "friends bake kumbra", "friends Sweets paichar", "G. A. K DINASI BAZAR", "G. S. B Store", "Ganesh bakery", "Ganesh bakery. sullia", "Gems Bekery panathur", "general store", "Golden Bakery kuttikol", "Gurukripa store", "Gurukripa store(nelliyadi)", "guthigar bakes", "Hana Genaral store", "Happy bakers", "Happy Home mini mart", "Hawwa mart (uppala)", "Holy Family supper Market", "Home needs bazaar", "Home needs super bazar", "Honest", "Honest bakeri", "Honest Store", "Honey bakery", "Honey bakery balanthode", "Honey Bun Bakery", "Hot &Spot chips", "Hot banana chips", "hot chips boliyar", "Hot sport chips. Darlakatte", "Hotel arafa", "Hotel Bismilla", "Hotel shareef vittla", "HR mart. Galimooka", "ikka store karivedam", "Ilfa bazar. Darlakatte", "Indian store &Bakes", "iriyanni Mart", "isiri backery", "Ismail store", "iyyengar bakery", "Janapriya bakery", "Jeelaani Treders", "jeelani bellare", "Jeevan Genaral store", "JK. Store", "Juice junction", "Kk", "K. A. BAKERY", "K. I. B Genaral store", "K. M. Store", "k.a backery", "Kabaka fruts", "Kalakara Bekery kuttikol", "kamti bakery", "karaya store", "Kariyanganam store", "Kavery stores", "kb dreams(uppala)", "Kerala Bakery Bovikanam", "kgn Genaral Store (kanadipara)", "kings bakery", "Kings Bakery Kolichal", "Kings bakery panathur", "kk Store", "km general store", "Kukkaje sweets Bakery", "kwalitty. Bakery", "latheef store", "M. A Bakary mulleria", "M. H stall", "M. I. S Bakery &juice", "M. R garden", "m. s", "M. S cool mart", "M. S. M super market", "m.a vegetables", "MA. Vegitable padappu", "Madaniyya fresh mart", "Mahabala store kavu", "mahaganapathi", "Mahalingeshwara store", "mahamayi Bakery", "Malabar Banana food Kallar", "Mallam store Bovikanam", "Manasa store", "Manu general store", "Marendra Genaral store", "Mariya Bekery makkall", "Mariya Bekery malakkallu", "Maruthi iyyengar Bakery", "Mashidi store", "mauthappa store", "mi store", "MI super market (Bekur)", "Milad Ganaral store", "Miljy mist kaka", "Milkana food", "milma", "Milma store", "Mini Canteen parpunja", "Mini Mart panathur", "MIS Bakary Adhur pallam", "Mis. Store", "Mis. Store paichar", "MKU supper bazar", "mms backery", "Modern Bakery puttur", "MRS Genaral store", "MRS general store", "Msm supermarket", "mukabika store", "mus", "Muscat bazar", "Musthaf vegitable", "muthappa store", "nandhana store", "nandini kabaka fruts", "Nandini store", "narendra ganaral srore", "Natekel sweets", "National store kadaba", "Navami stores", "Nayaks super market (permude)", "Nestoo super market kuttikol", "new bakery", "New kabaka store", "new pragathi guthigar", "New Rohini. Juice sentar", "New Ruchi bakery", "New Sky Bakeri", "new star Bakery", "New Stop &shop suppermarkatt", "new store", "new super backery", "New supper bazar", "New uncle Genaral Store", "Nisarga Bakery", "NIZ supper market", "No 1 Bakers", "No name shop", "okays backery", "okeys backery", "Outlet suppar markat", "P A super market (lalbagh)", "p p m bakery", "PAKA general Store", "Palar store bandhadukka", "PANCHAME GENERAL STORE", "parana store", "pariwar sweets cornar", "parpunja store", "Partha Bakery", "parthipathi", "Pattekkars Ganaral store savanoor", "paya", "Payashwini general stores", "Pik. Pay", "PM. Store", "PR chicken", "Prakrthy bakery", "Pratham store", "Puddottu store", "PUNCHAME GENERAL STORE", "Qality Bakery. Kuttikol", "R.B.super bazar", "Rafeek chikken shop", "RAHAMANIA STORE", "Rajarajeshwari. Store", "Rc super market", "Rifaiya bakery", "rizwan super bazar", "Royal bake vittla", "Royal Bakers Darlakatte", "Royal bakery kolichal", "royal guthigar", "Royal mart", "Royal mini mart", "S k store", "S. K fresh juice bakery", "SA store", "safa traders", "Safar sweet Bakary", "Sagar juice center", "sahana tea stall", "Sai madhura", "Salamu kaka store", "Sapna sweets", "sarve store", "Savanoor Ganaral store", "Shaaz Cafe", "Shambavi sweets", "Shaz Bakery sullia", "shetty general Store", "Shifa Bazar", "Shiva general store", "shreejith store", "Shreya sweets", "shri durgeshwary store", "Shri ganesh grocery", "Sincere bakery", "sk store", "SLV new iyengar Bakery", "SM supper Bazar", "Smile juice", "SMR traders", "sre", "Sree Ram Bazar", "Sree Shanmukha Store", "Sreejith Store Kanathur", "Sri Devi bakery", "Sri Durga parameshwara Genaral Store", "Sri Durga store Erinjeri", "Sri durga stores", "Sri Durga traders", "Sri ganesh", "Sri ganesh provion store", "Sri mahamayi bakery", "Sri polali store", "Sri Soorya sweets", "Sri Vinayaka ninthikallu", "SS Genaral store", "Star bakery&cool", "store", "Story Bake", "sub oder", "Sub sullia ordar", "Sudeeksha bakery", "sultan store", "Sulthan bakery", "Suneesh store karivedam", "Suppe bazar", "Supper food mart", "supper Mart panathur", "Swagath sweets puttur", "Swami store", "Swastik Genaral Store", "Sweet bakery", "sweet palace melker", "Sweet palace. Bakery", "taj store", "The Cup", "thouseef store", "Thulunad Treders", "True Mart Bazar", "U T M store", "UC Bazar", "Udaya stores book stall", "Ullas ice cream", "ullas kabaka", "UTM store uppinangadi", "v k store bellare", "vaividya store", "Viji Bakery", "Villege super bazar", "villege supermart", "vittla bake", "vittla Sherif", "Viyaan store", "we one fresh", "Zymaz Bakery"];
+const SEED_ITEMS=[[".Jelly kitt", 0, 0, 1000, 340], ["200 tea cake", 34, 0, 1000, 48], ["2pc Bun", 10, 1, 5, 15], ["6pc jelly", 34, 0, 1000, 48], ["9pcs vanilla 1kg", 150, 0, 1000, 180], ["9pcs vanilla 500g", 75, 0, 1000, 90], ["Avil 170g", 30, 0, 1000, 35], ["Avil 500 gm", 55, 0, 1000, 80], ["Biscuts 500 gm", 70, 0, 1000, 85], ["Box", 0, 0, 1000, 450], ["Brown Bread", 35, 0, 1000, 45], ["Bun 10pc", 36, 1, 6, 45], ["Bun 4pc", 0, 0, 1000, 0], ["Bun 5pcs", 0, 0, 1000, 0], ["Burgar bun", 30, 0, 1000, 40], ["Burger bun", 29, 0, 1000, 40], ["Cashew 170 g", 30, 0, 1000, 35], ["Cashew 500 gm", 60, 0, 1000, 80], ["Chilly 170 gm", 30, 0, 1000, 35], ["Chilly 3kg", 0, 0, 1000, 0], ["Chilly 500 gm", 60, 0, 1000, 80], ["Chipply 500 gm", 65, 0, 1000, 80], ["Cholam 170 gm", 30, 0, 1000, 35], ["Cholam mixcher 500 gm", 60, 0, 1000, 80], ["Coconut bun", 36, 1, 4, 45], ["Cream bun", 36, 1, 1, 43], ["Crums.1 kg", 0, 0, 1000, 0], ["Cup 500g", 65, 0, 1000, 90], ["Cup kitt", 260, 0, 1000, 340], ["Cup kitt black", 260, 0, 1000, 340], ["Dal 170g", 30, 0, 1000, 35], ["Dal 1kg", 0, 0, 1000, 0], ["Dal 500 gm", 55, 0, 1000, 80], ["Dhanyam 3kg", 0, 0, 1000, 0], ["Jelly 3", 0, 0, 1000, 0], ["Jelly kitt", 260, 0, 1000, 340], ["Kajoor 170g", 30, 0, 1000, 35], ["Kajoor 500 gm", 55, 0, 1000, 80], ["Kappapori", 28, 0, 1000, 35], ["Kozhal 500 gm", 65, 0, 1000, 80], ["Kutti bun", 35, 0, 1000, 45], ["Long bread", 36, 1, 3, 45], ["Madakku 500 gm", 65, 0, 1000, 80], ["Masala kadala 1 kg", 160, 0, 1000, 180], ["Masala kadala 170 gm", 35, 0, 1000, 40], ["Mpd", 34, 0, 1000, 40], ["Muffin 15 pcs", 34, 0, 1000, 48], ["Muffins 9pc black", 34, 0, 1000, 48], ["Muffins 9pcs loose", 0, 0, 1000, 0], ["Muffins 9pcs vanila", 34, 0, 1000, 48], ["Muffins Box", 350, 0, 1000, 450], ["Nice 3kg", 0, 0, 1000, 0], ["Olavada 500 gm", 60, 0, 1000, 80], ["Orange cup kitt", 0, 0, 1000, 0], ["Orange cup kitt 2kg", 260, 0, 1000, 340], ["Pal cake", 32, 0, 1000, 42], ["Pal cake 10pc", 0, 0, 1000, 80], ["Pal cake 5pc", 32, 0, 1000, 42], ["Pattani kadala 1 kg", 100, 0, 1000, 150], ["Pattani kadala 170 gm", 35, 0, 1000, 40], ["Pavu bun", 29, 0, 1000, 35], ["Payarkatti 170 gm", 30, 0, 1000, 35], ["Payarkatti 500 gm", 65, 0, 1000, 80], ["Payyoli 170 gm", 30, 0, 1000, 35], ["Payyoli 500 gm", 67.5, 0, 1000, 80], ["Plum cake 300g", 80, 0, 1000, 110], ["Plum cake 600g", 160, 0, 1000, 200], ["Plum cake Box 300g", 80, 0, 1000, 0], ["Plum cake Pkd 300g", 70, 0, 1000, 90], ["Polo", 65, 0, 1000, 80], ["Polo.500g", 0, 0, 1000, 0], ["Puding cake 500g", 65, 0, 1000, 90], ["Rava cake", 67, 0, 1000, 75], ["Ring 500 gm", 65, 0, 1000, 80], ["Ring.170g", 30, 0, 1000, 35], ["Rotty", 0, 0, 1000, 0], ["Rusk 2 kg", 190, 0, 1000, 240], ["Rusk 500", 50, 0, 1000, 70], ["Rusk powder", 50, 0, 1000, 70], ["Sanvichu bun", 34, 0, 1000, 45], ["Small bread", 31, 1, 2, 40], ["Sp Dal 500g", 55, 0, 1000, 80], ["Sp mixchar", 60, 0, 1000, 80], ["Sp peece cake", 67.5, 0, 1000, 90], ["T cake kitt", 260, 0, 1000, 320], ["T pups 500 gm", 65, 0, 1000, 80], ["VanMuffins 9pcs vanila", 38, 0, 1000, 48], ["White ring 170g", 30, 0, 1000, 35]]; // [name, purchase price, company-return(1/0), order, selling price]
+const nkey=s=>String(s).toLowerCase().replace(/[^a-z0-9\u0d00-\u0d7f]+/g,'');
+const byName=(a,b)=>{const x=a.name.toLowerCase(),y=b.name.toLowerCase();return x<y?-1:x>y?1:0};
+const itemsSorted=()=>db.items.slice().sort((a,b)=>(!!b.co-!!a.co)||((a.rk||1000)-(b.rk||1000))||byName(a,b));
+const shopsSorted=()=>db.shops.slice().sort(byName);
+function matchShops(q,max){const k=nkey(q);if(!k)return[];const A=[],B=[];shopsSorted().forEach(s=>{const n=nkey(s.name);if(n.startsWith(k))A.push(s);else if(n.includes(k))B.push(s)});return A.concat(B).slice(0,max||12)}
+function recentShops(n){const seen=new Set(),out=[];db.entries.slice().sort((a,b)=>b.u-a.u).forEach(e=>{if(!seen.has(e.shop)&&db.shops.some(s=>s.id===e.shop)){seen.add(e.shop);out.push(e.shop)}});return out.slice(0,n)}
+function resHtml(q,act,allowNew){const m=matchShops(q);let h=m.map(s=>`<button class="sr" data-a="${act}" data-id="${s.id}"><b>${esc(s.name)}</b></button>`).join('');
+  if(allowNew&&q.trim()&&!db.shops.some(s=>nkey(s.name)===nkey(q)))h+=`<button class="sr new" data-a="picknew" data-q="${esc(q.trim())}">＋ Add “${esc(q.trim())}” as a new shop</button>`;
+  return h||'<div class="empty">No shop found</div>'}
+function seedCounts(){const hs=new Set(db.shops.map(s=>s.id)),hi=new Set(db.items.map(i=>i.id));return[SEED_SHOPS.filter(n=>hs.has(sid(n))).length,SEED_ITEMS.filter(i=>hi.has(iid(i[0]))).length]}
+function importSeed(){let ns=0,ni=0;const hs=new Set(db.shops.map(s=>s.id)),hi=new Set(db.items.map(i=>i.id));
+  SEED_SHOPS.forEach(n=>{const id=sid(n);if(hs.has(id)||db.del[id])return;db.shops.push({id,name:n,ob:0,u:1});ns++});
+  let nu=0;SEED_ITEMS.forEach(([n,p,co,rk,sp])=>{const id=iid(n),ex=db.items.find(x=>x.id===id);if(ex){if(!ex.sp&&sp){ex.sp=sp;touch(ex);nu++}return}if(db.del[id])return;db.items.push({id,name:n,price:p,sp:sp||0,co:!!co,rk:rk||1000,u:1});ni++});
+  if(ns||ni||nu)save();renderAll();toast(ns||ni||nu?`Added ${ns} shops and ${ni} items`+(nu?`; selling price filled for ${nu} items`:''):'Everything is already added');return[ns,ni]}
+
+/* login */
+let authed=false;try{authed=sessionStorage.getItem('mk')==='1'}catch(e){}
+function login(){if($('lu').value.trim().toLowerCase()===db.user.toLowerCase()&&$('lp').value===db.pw){authed=true;try{sessionStorage.setItem('mk','1')}catch(e){}$('le').textContent='';boot()}else $('le').textContent='Wrong ID or password'}
+$('lbtn').onclick=login;$('outbtn').onclick=()=>logout();
+['lu','lp'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')login()}));
+
+/* core calc */
+const sn=id=>(db.shops.find(s=>s.id===id)||{name:'(deleted shop)'}).name;
+const openOf=id=>((db.shops.find(s=>s.id===id)||{}).ob||0);
+let _ix=null,_ixr=-1;
+function mvIdx(){if(_ix&&_ixr===REV)return _ix;
+  const all=db.entries.filter(e=>e.bill||e.paid).map(e=>({id:e.id,src:'e',shop:e.shop,date:e.date,bill:e.bill,paid:e.paid,note:'Bill with return entry',u:e.u}))
+   .concat(db.entries.filter(e=>e.rv>0).map(e=>({id:e.id+'#r',src:'r',shop:e.shop,date:e.date,bill:0,paid:0,rc:e.rv,note:'Returned goods – money cut',u:e.u})))
+   .concat(db.tx.map(x=>({id:x.id,src:'t',shop:x.shop,date:x.date,bill:x.kind==='bill'?x.amt:0,paid:x.kind==='pay'?x.amt:0,note:x.note||(x.kind==='pay'?'Payment received':'Shop owes more'),u:x.u})));
+  const by={};all.forEach(m=>(by[m.shop]||(by[m.shop]=[])).push(m));_ix={all,by};_ixr=REV;return _ix}
+const moves=()=>mvIdx().all;
+const sortMv=l=>l.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.u-b.u);
+const dl=m=>m.bill-m.paid-(m.rc||0);
+const bal=(shop,before)=>openOf(shop)+(db.pre[shop]||0)+(mvIdx().by[shop]||[]).reduce((a,m)=>(before==null||m.date<before)?a+dl(m):a,0);
+const limit=()=>cloud&&db.keep?addDays(today(),-db.keep):'';
+function aggList(list){
+  const m={};list.forEach(e=>e.rows.forEach(r=>{const o=m[r.id]||(m[r.id]={name:r.name,price:r.price,co:r.co,rep:0,ret:0,fun:0,dmg:0});o.rep+=r.rep;o.ret+=r.ret;o.fun+=r.fun;o.dmg+=(r.dmg||0)}));
+  const A=[],B=[];let rep=0,ret=0,fun=0,dmg=0;
+  Object.values(m).forEach(o=>{rep+=o.rep;ret+=o.ret;fun+=o.fun;dmg+=o.dmg;
+    const cq=o.fun+(o.co?o.ret:0),oq=o.rep+o.dmg+(o.co?0:o.ret);
+    if(cq)A.push({name:o.name,ret:o.co?o.ret:0,fun:o.fun,qty:cq,price:o.price,amt:cq*o.price});
+    if(oq)B.push({name:o.name,rep:o.rep,dmg:o.dmg,ret:o.co?0:o.ret,qty:oq,price:o.price,amt:oq*o.price})});
+  return{A,B,rep,ret,fun,dmg,ta:A.reduce((a,x)=>a+x.amt,0),tb:B.reduce((a,x)=>a+x.amt,0)};
+}
+const inR=(f,t)=>x=>x.date>=f&&x.date<=t;
+function upsert(shop,date,patch){
+  const id=shop+'_'+date;let e=db.entries.find(x=>x.id===id);
+  if(!e){e={id,shop,date,rows:[],bill:0,paid:0,u:0};db.entries.push(e)}
+  Object.assign(e,patch(e));touch(e);return e;
+}
+function oldDate(date){const l=limit();if(l&&date<l){toast('That date is older than the '+db.keep+' days kept on this phone');return true}return false}
+
+/* navigation */
+function go(id){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.bnav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));
+  if(id==='entry')renderEntry();if(id==='home')renderHome();if(id==='accounts')renderAccount();if(id==='settings')renderSettings();window.scrollTo(0,0)}
+document.querySelectorAll('.bnav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.tab)));
+$('gear').onclick=()=>go('settings');
+function logout(){authed=false;try{sessionStorage.removeItem('mk')}catch(e){}$('lp').value='';$('appView').style.display='none';$('loginView').style.display='block'}
+
+/* dashboard */
+let view='day';
+const tile=(k,v,c,h,d)=>`<div class="tile ${c||''}" ${d||''}><small>${k}</small><b>${v}</b>${h?`<em>${h}</em>`:''}</div>`;
+function reportHtml(f,t){
+  const dr=k=>`data-a="drill" data-k="${k}" data-f="${f}" data-t="${t}"`;
+  const one=f===t,es=db.entries.filter(inR(f,t)),a=aggList(es),mv=moves().filter(inR(f,t));
+  const bill=mv.reduce((s,m)=>s+m.bill,0),paid=mv.reduce((s,m)=>s+m.paid,0),rcv=mv.reduce((s,m)=>s+(m.rc||0),0),before=db.shops.reduce((s,x)=>s+bal(x.id,f),0),after=before+bill-paid-rcv,net=bill-paid-rcv;
+  const bs={},ps={},rs_={};mv.forEach(m=>{bs[m.shop]=(bs[m.shop]||0)+m.bill;ps[m.shop]=(ps[m.shop]||0)+m.paid;rs_[m.shop]=(rs_[m.shop]||0)+(m.rc||0)});
+  const allRows=db.shops.map(s=>{const o=bal(s.id,f),b=bs[s.id]||0,p=ps[s.id]||0,q=rs_[s.id]||0;return{id:s.id,n:s.name,o,b,p,q,c:o+b-p-q}}).filter(r=>r.o||r.b||r.p||r.q||r.c).sort((x,y)=>y.c-x.c),rows=allRows.slice(0,40);
+  const l=limit(),w=one?'today':'in this period';
+  return (l&&f<l?`<div class="notice">Days before ${dfmt(l)} are kept in the cloud, not on this phone.</div>`:'')+
+  `<div class="hero" ${dr('owe')}><div class="k">Shops owe you ${one?'after this day':'at the end of this period'}</div><div class="v">${rs(after)}</div><div class="sub3"><div><small>Owed before</small><b>${rs(before)}</b></div><div><small>New bills</small><b>${rs(bill)}</b></div><div><small>Goods returned (money cut)</small><b>${rs(rcv)}</b></div><div><small>Money received</small><b>${rs(paid)}</b></div></div><div class="tapnote">Tap to see who owes you and the payment history ›</div></div>
+  <div class="mon" style="margin-top:10px"><div class="tile" ${dr('cr')} style="grid-column:1/-1;border-top-color:#2f8f6b"><small>${f===t?(f===today()?"Today's credit":'Credit on this day'):'Credit in this period'} <span style="color:var(--muted)">(shops owe you this much more)</span></small><b>${net<0?'−':''}₹${fm(Math.abs(net))}</b><em>Bills ${rs(bill)} − returned goods ${rs(rcv)} − money received ${rs(paid)}</em></div></div>
+  <div class="sect">Items ${w}</div><div class="tiles t4">${tile('Replaced',a.rep,'','new given',dr('rep'))+tile('Returned',a.ret,'r','money cut',dr('ret'))+tile('Fungus',a.fun,'f','new given',dr('fun'))+tile('Damaged',a.dmg,'d','new given',dr('dmg'))}</div>
+  <div class="sect">Company money ${w}</div><div class="mon">${tile('Company pays you',rs(a.ta),'','fungus + company items',dr('co'))+tile('Your own loss',rs(a.tb),'r','company does not pay',dr('loss'))}</div>
+  <div class="dl"><button class="btn" data-a="dlret" data-f="${f}" data-t="${t}">📄 Total Returns</button><button class="btn secondary" data-a="dlcred" data-f="${f}" data-t="${t}">📄 Total Credits</button></div>
+  <div class="sect">Each shop ${w}</div><div class="box" style="padding:8px"><div class="tablewrap"><table id="ht" style="min-width:0"><thead><tr><th>Shop</th><th>Before</th><th>Bills</th><th>Return</th><th>Paid</th><th>Owes</th></tr></thead><tbody>${rows.map(r=>`<tr data-a="acct" data-id="${r.id}" style="cursor:pointer"><td>${esc(r.n)}</td><td>${fm(r.o)}</td><td>${fm(r.b)}</td><td>${fm(r.q)}</td><td>${fm(r.p)}</td><td><b>${fm(r.c)}</b></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No credit data</td></tr>'}</tbody></table></div>${allRows.length>40?`<div class="small" style="padding:8px">Showing the 40 shops that owe most, out of ${allRows.length}. The Total Credits PDF has all.</div>`:''}</div>`;
+}
+function dayExtras(d){
+  const es=db.entries.filter(e=>e.date===d),tx=db.tx.filter(x=>x.date===d);
+  return `<div class="sect">Entries <span>(tap Edit to change)</span></div><div class="box">`+(es.map(e=>`<div class="rowitem"><div><b>${esc(sn(e.shop))}</b><div class="small">${e.rows.length} items · Bill ${rs(e.bill)}${e.rv?' · Returned '+rs(e.rv):''} · Paid ${rs(e.paid)}</div></div><div class="acts"><button class="btn secondary" data-a="bill" data-id="${e.id}">Bill</button><button class="btn secondary" data-a="edit" data-id="${e.id}">Edit</button><button class="btn danger" data-a="del" data-id="${e.id}">✕</button></div></div>`).join('')||'<div class="empty">No entries on this day</div>')+`<button class="btn secondary full" style="margin-top:10px" data-a="newentry">＋ New Entry</button></div>`+
+  (tx.length?`<div class="sect">Credit added / payments received</div><div class="box">`+tx.map(x=>`<div class="rowitem txrow"><div><b>${esc(sn(x.shop))}</b><div class="small">${esc(x.note||(x.kind==='pay'?'Payment received':'Shop owes more'))}</div></div><div class="acts"><b class="${x.kind==='pay'?'in':'out'}">${x.kind==='pay'?'−':'+'}${rs(x.amt)}</b><button class="btn danger" data-a="deltx" data-id="${x.id}">✕</button></div></div>`).join('')+'</div>':'');
+}
+function dayList(f,t){
+  const es=db.entries.filter(inR(f,t)),days=[...new Set(es.map(e=>e.date))].sort().reverse().slice(0,62).map(d=>({d,a:aggList(es.filter(e=>e.date===d))}));
+  const dm=Math.max(1,...days.map(x=>x.a.ta+x.a.tb));
+  return `<div class="sect">Day by day <span>(tap a day to open)</span></div><div class="box">`+(days.map(x=>`<div class="dayrow" data-a="day" data-d="${x.d}"><div class="t"><b>${dayLabel(x.d)}</b><span>Company pays ${rs(x.a.ta)}</span></div><div class="small">Replaced ${x.a.rep} · Returned ${x.a.ret} · Fungus ${x.a.fun} · Damaged ${x.a.dmg} · Own loss ${rs(x.a.tb)}</div><div class="bar"><i style="width:${Math.max(3,(x.a.ta+x.a.tb)/dm*100)}%"></i></div></div>`).join('')||'<div class="empty">No entries in this period</div>')+'</div>';
+}
+function renderHome(){
+  $('importbar').innerHTML=(!db.shops.length&&!db.items.length)?`<div class="importbar"><b>Your shop and item lists are empty</b><div class="small" style="margin-bottom:10px">Add your ${SEED_SHOPS.length} shops and ${SEED_ITEMS.length} items with one tap.</div><button class="btn" data-a="seed">📥 Import shops &amp; items</button></div>`:'';
+  document.querySelectorAll('#segs button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  $('dayv').style.display=view==='day'?'':'none';$('allv').style.display=view==='all'?'':'none';
+  if(view==='day'){const d=$('dd').value||today();$('dlabel').textContent=dayLabel(d);$('dayb').innerHTML=reportHtml(d,d)+dayExtras(d)}
+  else{let f=$('rf').value,t=$('rt').value;if(!f||!t){setRange('month');f=$('rf').value;t=$('rt').value}if(f>t)[f,t]=[t,f];$('allb').innerHTML=reportHtml(f,t)+dayList(f,t)}
+}
+let rangeMode='month';
+function setRange(p){rangeMode=p;const t=today();let f=t,e=t;if(p==='7')f=addDays(t,-6);if(p==='month')f=t.slice(0,8)+'01';if(p==='all'){const ds=moves().map(m=>m.date).concat(db.entries.map(x=>x.date));f=ds.length?ds.sort()[0]:t}
+  $('rf').value=f;$('rt').value=e;document.querySelectorAll('#pers button').forEach(b=>b.classList.toggle('on',b.dataset.p===p))}
+$('segs').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;renderHome()}};
+$('pers').onclick=e=>{const b=e.target.closest('button');if(b){setRange(b.dataset.p);renderHome()}};
+$('rf').onchange=$('rt').onchange=()=>{rangeMode=null;document.querySelectorAll('#pers button').forEach(b=>b.classList.remove('on'));renderHome()};
+$('dd').onchange=()=>{if(!$('dd').value)$('dd').value=today();renderHome()};
+$('dprev').onclick=()=>{$('dd').value=addDays($('dd').value||today(),-1);renderHome()};
+$('dnext').onclick=()=>{$('dd').value=addDays($('dd').value||today(),1);renderHome()};
+
+/* entry */
+let chosen='',curBill=null,eMode='all';
+function itemRows(){const L=itemsSorted();if(!L.length)return'<tr><td colspan="5" class="empty">Add items first in the Items tab.</td></tr>';
+  const row=i=>`<tr class="irow" data-co="${i.co?1:0}" data-n="${esc(nkey(i.name))}"><td><strong>${esc(i.name)}</strong>${i.co?' <span class="badge">Co.</span>':''}</td>`+['rep','ret','fun','dmg'].map(c=>`<td><input class="qty ${c}" data-i="${i.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></td>`).join('')+'</tr>';
+  const co=L.filter(i=>i.co),ot=L.filter(i=>!i.co);
+  return(co.length?'<tr class="ghead" data-g="1"><td colspan="5">Company pays for return</td></tr>'+co.map(row).join(''):'')+(ot.length?'<tr class="ghead" data-g="0"><td colspan="5">Other items</td></tr>'+ot.map(row).join(''):'')}
+function filterRows(){const q=nkey($('eiq').value||''),vis={0:0,1:0};
+  document.querySelectorAll('#er .irow').forEach(tr=>{const has=[...tr.querySelectorAll('input')].some(x=>+x.value>0);const show=(!q||tr.dataset.n.includes(q))&&(eMode==='all'||(eMode==='co'&&tr.dataset.co==='1')||(eMode==='in'&&has));tr.style.display=show?'':'none';if(show)vis[tr.dataset.co]++});
+  document.querySelectorAll('#er .ghead').forEach(h=>h.style.display=vis[h.dataset.g]?'':'none')}
+$('eiq').oninput=filterRows;
+$('emodes').onclick=e=>{const b=e.target.closest('button');if(!b)return;eMode=b.dataset.m;document.querySelectorAll('#emodes button').forEach(x=>x.classList.toggle('on',x===b));filterRows()};
+$('shopq').oninput=()=>{const q=$('shopq').value;$('sres').innerHTML=q.trim()?resHtml(q,'pick',true):'';$('srecent').innerHTML=q.trim()||chosen?'':$('srecent').innerHTML};
+function edWarn(){const d=$('ed').value,t=today();$('edwarn').innerHTML=d&&d!==t?`<div class="notice" style="margin:8px 0 0">⚠ This entry will be saved for <b>${dfmt(d)}</b>, not today. <a href="#" data-a="edtoday" style="color:var(--green);font-weight:700">Use today</a></div>`:''}
+function renderEntry(){
+  if(!$('ed').value)$('ed').value=today();edWarn();
+  if(chosen&&!db.shops.some(s=>s.id===chosen))chosen='';
+  $('selbar').innerHTML=chosen?`<div class="selbar"><span>🏪 <b>${esc(sn(chosen))}</b></span><button class="btn light" data-a="unpick" style="padding:8px 12px">Change</button></div>`:'<div class="small">Type a shop name below and tap it</div>';
+  const q0=$('shopq').value;$('sres').innerHTML=q0.trim()?resHtml(q0,'pick',true):'';
+  const rc=recentShops(8);$('srecent').innerHTML=(!chosen&&!q0.trim()&&rc.length)?'<div class="rec"><span class="lab">Recent shops</span>'+rc.map(id=>`<button data-a="pick" data-id="${id}">${esc(sn(id))}</button>`).join('')+'</div>':'';
+  $('er').innerHTML=itemRows();
+  const e=chosen&&db.entries.find(x=>x.id===chosen+'_'+$('ed').value);
+  if(e){e.rows.forEach(r=>{['rep','ret','fun','dmg'].forEach(c=>{const el=document.querySelector(`#er .${c}[data-i="${r.id}"]`);if(el&&r[c])el.value=r[c]})});$('eb').value=e.bill||'';$('ep').value=e.paid||'';$('erv').value=e.rv||'';rvManual=(e.rv||0)!==autoRv()}
+  else{$('eb').value='';$('ep').value='';$('erv').value='';rvManual=false}
+  $('eold').textContent=e?'Editing saved entry':'';
+  sums();filterRows();
+}
+let rvManual=false;
+function autoRv(){const sp={};db.items.forEach(i=>sp[i.id]=i.sp||0);return [...document.querySelectorAll('#er .ret')].reduce((a,x)=>a+(+x.value||0)*(sp[x.dataset.i]||0),0)}
+function sums(){
+  const t=c=>[...document.querySelectorAll('#er .'+c)].reduce((a,x)=>a+(+x.value||0),0);
+  $('c1').textContent='Replacement: '+t('rep');$('c2').textContent='Return: '+t('ret');$('c3').textContent='Fungus: '+t('fun');$('c4').textContent='Damaged: '+t('dmg');
+  if(!rvManual){const v=autoRv();$('erv').value=v?String(v):''}
+  const d=$('ed').value,b=+$('eb').value||0,p=+$('ep').value||0,rv=+$('erv').value||0;
+  const sameDay=chosen?db.tx.filter(x=>x.shop===chosen&&x.date===d).reduce((a,x)=>a+(x.kind==='bill'?x.amt:-x.amt),0):0;
+  const o=chosen?bal(chosen,d)+sameDay:0;
+  $('s1').textContent=rs(o);$('s2').textContent=rs(b);$('s5').textContent=rs(rv);$('s3').textContent=rs(p);$('s4').textContent=rs(o+b-rv-p);
+}
+$('erv').oninput=()=>{rvManual=true;sums()};$('erv').onchange=()=>{if($('erv').value===''){rvManual=false;sums()}};
+$('er').addEventListener('input',sums);$('eb').oninput=$('ep').oninput=sums;$('ed').onchange=renderEntry;
+$('er').addEventListener('focusin',e=>{if(e.target.select)e.target.select()});
+function newShop(name,ob){const id=sid(name);let s=db.shops.find(x=>x.id===id);if(s)return s;s=touch({id,name,ob:Math.max(0,+ob||0)});delete db.del[id];db.shops.push(s);return s}
+$('clr').onclick=()=>{document.querySelectorAll('#er input').forEach(x=>x.value='');$('eb').value=$('ep').value=$('erv').value='';rvManual=false;sums()};
+$('sv').onclick=()=>{
+  if(!chosen)return toast('Select a shop first');
+  const date=$('ed').value||today(),rows=[];if(oldDate(date))return;
+  db.items.forEach(i=>{const g=c=>Math.max(0,Math.floor(+(document.querySelector(`#er .${c}[data-i="${i.id}"]`)||{}).value||0));const rep=g('rep'),ret=g('ret'),fun=g('fun'),dmg=g('dmg');if(rep||ret||fun||dmg)rows.push({id:i.id,name:i.name,price:i.price,sp:i.sp||0,co:i.co,rep,ret,fun,dmg})});
+  const bill=Math.max(0,+$('eb').value||0),paid=Math.max(0,+$('ep').value||0);
+  if(!rows.length&&!bill&&!paid)return toast('Enter quantities or amounts');
+  const rv=Math.max(0,+$('erv').value||0);const e=upsert(chosen,date,()=>({rows,bill,paid,rv}));delete db.del[e.id];save();$('dd').value=date;showBill(e.id);
+};
+
+/* bill (no prices) */
+function receiptLines(e){
+  const c=db.cfg,L=[];
+  L.push({c:1,b:1,s:1.3,t:c.biz||'MILKANA'});if(c.addr)L.push({c:1,t:c.addr});
+  L.push({h:1});L.push({b:1,t:sn(e.shop)});L.push({t:dfmt(e.date)});L.push({h:1});
+  L.push({c:1,b:1,s:1.15,t:c.head||'RETURN ITEMS'});L.push({h:1});
+  e.rows.forEach(r=>[['rep','REPLACE'],['ret','RETURN'],['fun','FUNGUS'],['dmg','DAMAGED']].forEach(([k,t])=>{if(r[k])L.push({l:r.name,r:t+' '+r[k]})}));
+  if(!e.rows.length)L.push({c:1,t:'— no items —'});
+  L.push({h:1});if(c.foot)L.push({c:1,t:c.foot});return L;
+}
+const linesHtml=L=>L.map(x=>x.h?'<hr>':x.l!==undefined?`<div class="l"><span>${esc(x.l)}</span><b>${esc(x.r)}</b></div>`:`<div class="${x.c?'c':''}" style="${x.b?'font-weight:bold;':''}${x.s?'font-size:'+Math.round(13*x.s)+'px':''}">${esc(x.t)}</div>`).join('');
+const receipt=e=>linesHtml(receiptLines(e));
+function showBill(id){curBill=db.entries.find(e=>e.id===id);if(!curBill)return;$('rcv').innerHTML=receipt(curBill);$('bm').classList.add('on')}
+$('bclose').onclick=()=>{$('bm').classList.remove('on');view='day';chosen='';$('shopq').value='';go('home')};
+
+/* ===== printing: Bluetooth (BLE) / RawBT / system ===== */
+const BLE_SVC=['0000ff00-0000-1000-8000-00805f9b34fb','000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ffe0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb','0000ae30-0000-1000-8000-00805f9b34fb','00001101-0000-1000-8000-00805f9b34fb'];
+const PR={dev:null,chr:null};
+const FONT='"Noto Sans Malayalam","Noto Sans","Segoe UI",Roboto,Arial,sans-serif';
+function raster(L){
+  const W=db.cfg.ppw==='80'?576:384,base=W===576?30:24,pd=6,cv=document.createElement('canvas'),x=cv.getContext('2d');
+  const font=(b,s)=>`${b?'bold ':''}${Math.round(base*(s||1))}px ${FONT}`;
+  const wrapT=(txt,mw)=>{const out=[];let cur='';for(const ch of Array.from(String(txt))){const n=cur+ch;if(x.measureText(n).width>mw&&cur){out.push(cur);cur=ch}else cur=n}if(cur||!out.length)out.push(cur);return out};
+  const ops=[];let y=pd;
+  L.forEach(it=>{
+    if(it.h){ops.push({k:'h',y:y+base*.4});y+=base*.8;return}
+    const sz=it.s||1,lh=Math.round(base*sz*1.35);x.font=font(it.b,sz);
+    if(it.l!==undefined){x.font=font(1,1);const rw=Math.ceil(x.measureText(it.r).width);x.font=font(0,1);const lines=wrapT(it.l,W-rw-18);
+      lines.forEach((ln,i)=>{ops.push({k:'t',t:ln,x:0,y,f:font(0,1),a:'left'});if(i===0)ops.push({k:'t',t:it.r,x:W,y,f:font(1,1),a:'right'});y+=lh})}
+    else{wrapT(it.t,W).forEach(ln=>{ops.push({k:'t',t:ln,x:it.c?W/2:0,y,f:font(it.b,sz),a:it.c?'center':'left'});y+=lh})}
+  });
+  const H=Math.ceil(y+pd);cv.width=W;cv.height=H;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='top';
+  ops.forEach(o=>{if(o.k==='h'){for(let i=0;i<W;i+=12)x.fillRect(i,o.y,7,2)}else{x.font=o.f;x.textAlign=o.a;x.fillText(o.t,o.x,o.y)}});
+  return{cv,W,H,x};
+}
+function escpos(L){
+  const{W,H,x}=raster(L),px=x.getImageData(0,0,W,H).data,bpr=W/8,out=[0x1b,0x40];
+  for(let y0=0;y0<H;y0+=200){const h=Math.min(200,H-y0);out.push(0x1d,0x76,0x30,0x00,bpr&255,bpr>>8,h&255,h>>8);
+    for(let y=y0;y<y0+h;y++)for(let b=0;b<bpr;b++){let v=0;for(let k=0;k<8;k++){const i=(y*W+b*8+k)*4,g=px[i]*.3+px[i+1]*.59+px[i+2]*.11;if(g<150)v|=0x80>>k}out.push(v)}}
+  out.push(0x1b,0x64,Math.max(1,+db.cfg.feed||3));
+  return new Uint8Array(out);
+}
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=8192)s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));return btoa(s)}
+async function bleConnect(pick){
+  if(!navigator.bluetooth)throw new Error('Bluetooth needs Chrome on Android. Use the RawBT method instead.');
+  if(PR.chr&&PR.dev&&PR.dev.gatt.connected)return;
+  let dev=PR.dev;
+  if(!dev&&!pick&&navigator.bluetooth.getDevices&&db.cfg.prId){try{dev=(await navigator.bluetooth.getDevices()).find(d=>d.id===db.cfg.prId)}catch(e){}}
+  if(!dev)dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SVC});
+  PR.dev=dev;const server=dev.gatt.connected?dev.gatt:await dev.gatt.connect();let ch=null;
+  for(const u of BLE_SVC){try{const sv=await server.getPrimaryService(u);for(const c of await sv.getCharacteristics()){if(c.properties.writeWithoutResponse||c.properties.write){ch=c;break}}}catch(e){}if(ch)break}
+  if(!ch)throw new Error('This printer is not a Bluetooth-LE printer. Use the RawBT method.');
+  PR.chr=ch;dev.addEventListener('gattserverdisconnected',()=>{PR.chr=null});
+  db.cfg.prName=dev.name||'Printer';db.cfg.prId=dev.id;persist();renderPrinter();
+}
+async function bleWrite(bytes){
+  const c=PR.chr,fn=c.properties.writeWithoutResponse&&c.writeValueWithoutResponse?'writeValueWithoutResponse':'writeValue';let size=100,i=0;
+  while(i<bytes.length){try{await c[fn](bytes.slice(i,i+size));i+=size;await new Promise(r=>setTimeout(r,12))}catch(e){if(size>20){size=20}else throw e}}
+}
+async function printLines(L){
+  const m=db.cfg.pmode,copies=Math.max(1,+db.cfg.copies||1);
+  if(m==='system'){$('thermal').innerHTML=linesHtml(L);return doPrint('th')}
+  const data=escpos(L);
+  if(m==='rawbt'){const a=document.createElement('a');a.href='rawbt:base64,'+b64(data);document.body.appendChild(a);a.click();a.remove();toast('Sent to RawBT app');return}
+  await bleConnect(false);for(let n=0;n<copies;n++)await bleWrite(data);toast('Printed ✔');
+}
+async function safePrint(L){try{await printLines(L)}catch(e){PR.chr=null;toast('Print failed: '+(e&&e.message?e.message:e)+(db.cfg.pmode==='ble'?' – check Settings → Printer':''))}}
+function doPrint(c){
+  document.body.classList.add(c);
+  const clear=()=>{document.body.classList.remove(c);window.removeEventListener('afterprint',clear)};
+  window.addEventListener('afterprint',clear);
+  document.addEventListener('pointerdown',function f(){document.removeEventListener('pointerdown',f);setTimeout(clear,300)},{once:true});
+  setTimeout(()=>{try{window.print()}catch(e){clear();toast('Printing is blocked here – open the file in Chrome')}},150);
+}
+$('bprint').onclick=()=>{if(curBill)safePrint(receiptLines(curBill))};
+function renderPrinter(){$('pname').textContent=PR.dev&&PR.chr?'Connected: '+(db.cfg.prName||'printer'):(db.cfg.prName?'Last: '+db.cfg.prName:'Not connected');
+  $('pconn').style.display=db.cfg.pmode==='ble'?'':'none'}
+$('pconn').onclick=async()=>{try{PR.dev=null;PR.chr=null;await bleConnect(true);toast('Printer connected')}catch(e){toast(e&&e.name==='NotFoundError'?'No printer selected':'Could not connect: '+(e.message||e))}};
+$('ptest').onclick=()=>safePrint([{c:1,b:1,s:1.4,t:db.cfg.biz||'MILKANA'},{c:1,t:'Printer test'},{h:1},{l:'Replace',r:'1'},{l:'Return',r:'2'},{l:'Fungus',r:'3'},{h:1},{c:1,t:'ശരി • OK'}]);
+['pmode','ppw','pcopies','pfeed'].forEach(id=>$(id).onchange=()=>{const k={pmode:'pmode',ppw:'ppw',pcopies:'copies',pfeed:'feed'}[id];db.cfg[k]=$(id).value;persist();renderPrinter()});
+
+/* shops */
+let shMore=40;
+function renderShops(){
+  const q=nkey($('shq').value||'');let l=shopsSorted();if(q)l=l.filter(s=>nkey(s.name).includes(q));const show=l.slice(0,shMore);
+  $('shopCount').textContent=db.shops.length+' shops';
+  const obT=db.shops.reduce((a,x)=>a+(x.ob||0),0),obN=db.shops.filter(x=>x.ob>0).length,owedT=db.shops.reduce((a,x)=>a+Math.max(0,bal(x.id)),0);
+  $('obsum').innerHTML=`<div><span>Previous credit (opening) – all shops</span><b>${rs(obT)}</b></div><div><span>Shops with previous credit</span><b>${obN}</b></div><div><span>Total to receive from shops today</span><b class="bal">${rs(owedT)}</b></div>`;
+  $('obtotal').textContent=`Total previous credit entered so far: ${rs(obT)} (${obN} shops)`;
+  $('sl').innerHTML=show.map(s=>`<div class="rowitem"><div><b>${esc(s.name)}</b><div class="small">Owes you ${rs(bal(s.id))}${s.ob?' · previous credit '+rs(s.ob):''}</div></div><div class="acts"><button class="btn secondary" data-a="acct" data-id="${s.id}">Credit</button><button class="btn danger" data-a="delshop" data-id="${s.id}">✕</button></div></div>`).join('')+(l.length>show.length?`<button class="btn light full" style="margin-top:8px" data-a="shmore">Show more (${l.length-show.length} left)</button>`:'')||'<div class="empty">No shops found.</div>';
+}
+$('shq').oninput=()=>{shMore=40;renderShops()};
+$('sadd').onclick=()=>{const n=$('sn').value.trim();if(!n)return toast('Enter a shop name');if(db.shops.some(s=>s.name.toLowerCase()===n.toLowerCase()))return toast('Shop already exists');newShop(n,$('sob').value);$('sn').value=$('sob').value='';save();renderAll();toast('Shop added. Total previous credit: '+rs(db.shops.reduce((a,x)=>a+(x.ob||0),0)))};
+let obShop='';
+function openOB(id){obShop=id;$('omt').textContent='Previous credit – '+sn(id);$('omi').value=openOf(id)||'';$('om').classList.add('on');$('omi').focus()}
+$('omno').onclick=()=>$('om').classList.remove('on');
+$('omyes').onclick=()=>{const s=db.shops.find(x=>x.id===obShop);if(!s)return;s.ob=Math.max(0,+$('omi').value||0);touch(s);$('om').classList.remove('on');save();renderAll();toast('Saved. Total previous credit of all shops: '+rs(db.shops.reduce((a,x)=>a+(x.ob||0),0)))};
+$('aob').onclick=()=>{const s=$('as').value;if(!s)return toast('Choose a shop');openOB(s)};
+
+/* items */
+let editI=null;
+function resetItemForm(){editI=null;$('in').value=$('ip').value=$('isp').value='';$('ic').checked=false;$('ib').textContent='＋ Add Item';$('ix').style.display='none'}
+$('ib').onclick=()=>{const n=$('in').value.trim(),p=Math.max(0,+$('ip').value||0),sp=Math.max(0,+$('isp').value||0);if(!n)return toast('Enter an item name');
+  if(db.items.some(i=>i.id!==editI&&i.name.toLowerCase()===n.toLowerCase()))return toast('Item already exists');
+  if(editI)touch(Object.assign(db.items.find(i=>i.id===editI),{name:n,price:p,sp,co:$('ic').checked}));else{const id=iid(n);delete db.del[id];db.items.push(touch({id,name:n,price:p,sp,co:$('ic').checked,rk:1000}))}
+  resetItemForm();save();renderAll();toast('Item saved')};
+$('ix').onclick=resetItemForm;
+function renderItems(){
+  const q=nkey($('iq').value||''),L=itemsSorted().filter(i=>!q||nkey(i.name).includes(q)),co=L.filter(i=>i.co),ot=L.filter(i=>!i.co);
+  $('itemCount').textContent=db.items.length+' items';
+  const row=i=>`<div class="rowitem"><div><b>${esc(i.name)}</b><div class="small">Buy ${rs(i.price)} · Sell ${rs(i.sp||0)}</div></div><div class="acts"><button class="btn ${i.co?'secondary':'light'}" data-a="togco" data-id="${i.id}" title="Tap to change">${i.co?'✔ Company':'Company?'}</button><button class="btn secondary" data-a="edititem" data-id="${i.id}">Edit</button><button class="btn danger" data-a="delitem" data-id="${i.id}">✕</button></div></div>`;
+  $('il').innerHTML=(co.length?`<div class="sect">Company pays for return (${co.length})</div>`+co.map(row).join(''):'')+(ot.length?`<div class="sect">Other items (${ot.length})</div>`+ot.map(row).join(''):'')||'<div class="empty">No items found.</div>';
+}
+$('iq').oninput=renderItems;
+
+/* credit account (payments / credit given) */
+function renderAccount(){
+  if($('as').value&&!db.shops.some(s=>s.id===$('as').value))$('as').value='';
+  if(!$('ad').value)$('ad').value=today();
+  const s=$('as').value,b=s?bal(s):0;
+  $('asbar').innerHTML=s?`<div class="selbar"><span>🏪 <b>${esc(sn(s))}</b></span></div>`:'<div class="small">Type a shop name below and tap it</div>';
+  const q=$('asq').value;$('asres').innerHTML=q.trim()?resHtml(q,'apick',false):'';
+  $('owe').className='owe'+(b>0?' red':'');$('owe').innerHTML=s?`<small>${esc(sn(s))} owes you</small><b>${rs(b)}</b>`:'<small>Choose a shop</small><b>₹0</b>';
+  $('aclose').style.display=s&&b>0?'':'none';
+  const st=openOf(s)+(db.pre[s]||0);let run=st;
+  const l=s?sortMv(moves().filter(m=>m.shop===s)):[];
+  const first=st?`<tr><td colspan="2">${db.pre[s]?'Previous credit + earlier days':'Previous credit'}</td><td></td><td><b>${fm(run)}</b></td></tr>`:'';
+  $('ah').innerHTML=!s?'<div class="empty">Choose a shop to see its history.</div>':(l.length||first)?'<div class="tablewrap"><table style="min-width:0"><thead><tr><th>Date</th><th>What</th><th>Amount</th><th>Owes</th></tr></thead><tbody>'+first+l.map(m=>{run+=dl(m);const amt=m.bill?'+'+fm(m.bill):'−'+fm(m.paid||m.rc||0);return`<tr><td>${dfmt(m.date)}</td><td>${esc(m.note)}${m.src==='t'?` <button class="btn danger" style="padding:2px 8px;font-size:11px" data-a="deltx" data-id="${m.id}">✕</button>`:''}</td><td><b style="color:${m.bill?'var(--red)':'#1f7a4d'}">${amt}</b></td><td><b>${fm(run)}</b></td></tr>`}).join('')+'</tbody></table></div>':'<div class="empty">No bills or payments yet.</div>';
+}
+$('asq').oninput=()=>{const q=$('asq').value;$('asres').innerHTML=q.trim()?resHtml(q,'apick',false):''};
+function addTx(kind,amt,note){const s=$('as').value,d=$('ad').value||today();if(!s)return toast('Choose a shop');if(!(amt>0))return toast('Enter an amount above zero');if(oldDate(d))return;
+  db.tx.push(touch({id:uid(),shop:s,date:d,kind,amt,note:note||''}));$('aa').value=$('an').value='';save();renderAll();toast(kind==='pay'?'Payment saved – shop owes less':'Saved – shop owes more')}
+$('apay').onclick=()=>addTx('pay',+$('aa').value,$('an').value.trim());
+$('abill').onclick=()=>addTx('bill',+$('aa').value,$('an').value.trim());
+$('aclose').onclick=()=>{const s=$('as').value,b=bal(s);if(!s||b<=0)return;ask(`Mark full ${rs(b)} as received from ${sn(s)} and close the account?`,()=>{$('aa').value=String(b);addTx('pay',b,'Account closed – full payment')})};
+
+/* delegated actions */
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
+  if(a==='edtoday'){ev.preventDefault();$('ed').value=today();renderEntry()}
+  else if(a==='pick'){chosen=id;$('shopq').value='';renderEntry();window.scrollTo(0,0)}
+  else if(a==='picknew'){const s=newShop(b.dataset.q,0);save();renderShops();chosen=s.id;$('shopq').value='';renderEntry()}
+  else if(a==='unpick'){chosen='';renderEntry();$('shopq').focus()}
+  else if(a==='apick'){$('as').value=id;$('asq').value='';renderAccount()}
+  else if(a==='shmore'){shMore+=60;renderShops()}
+  else if(a==='seed')importSeed();
+  else if(a==='togco'){const i=db.items.find(x=>x.id===id);i.co=!i.co;touch(i);save();renderAll();toast(i.name+(i.co?': company pays for return':': company does not pay'))}
+  else if(a==='newentry')go('entry');
+  else if(a==='day'){$('dd').value=b.dataset.d;view='day';renderHome();window.scrollTo(0,0)}
+  else if(a==='bill')showBill(id);
+  else if(a==='edit'){const e=db.entries.find(x=>x.id===id);chosen=e.shop;$('ed').value=e.date;go('entry')}
+  else if(a==='del')ask('Delete this entry?',()=>{rmRec('entries',id);save();renderAll()});
+  else if(a==='deltx')ask('Delete this payment / credit record?',()=>{rmRec('tx',id);save();renderAll()});
+  else if(a==='acct'){$('dm').classList.remove('on');$('as').value=id;$('asq').value='';go('accounts')}
+  else if(a==='drill')drill(b.dataset.k,b.dataset.f,b.dataset.t)
+  else if(a==='delshop'){if(db.entries.some(e=>e.shop===id)||db.tx.some(x=>x.shop===id))return toast('This shop has records, so it cannot be deleted');ask('Delete this shop?',()=>{rmRec('shops',id);save();renderAll()})}
+  else if(a==='edititem'){const i=db.items.find(x=>x.id===id);editI=id;$('in').value=i.name;$('ip').value=i.price;$('isp').value=i.sp||'';$('ic').checked=!!i.co;$('ib').textContent='Update Item';$('ix').style.display='';window.scrollTo(0,0)}
+  else if(a==='delitem')ask('Delete this item? Old entries keep their data.',()=>{rmRec('items',id);save();renderAll()});
+  else if(a==='dlret')pdfReturn(b.dataset.f,b.dataset.t);
+  else if(a==='dlcred')pdfCredit(b.dataset.f,b.dataset.t);
+});
+
+/* settings: business, login, backup, erase */
+function renderSettings(){try{const c=JSON.parse(localStorage.getItem(K+'_auto')||'null');$('autoinfo').textContent=c?'The app keeps an automatic copy once a day. Latest copy: '+dfmt(c.d)+'.':'The app keeps an automatic copy once a day (starts from tomorrow).';$('autobk').style.display=c?'':'none'}catch(e){}
+  const[hs,hi]=seedCounts();$('seedinfo').textContent=`Built-in list: ${SEED_SHOPS.length} shops and ${SEED_ITEMS.length} items. Already added: ${hs} shops, ${hi} items. Existing records are never changed or duplicated.`;const c=db.cfg;$('bz').value=c.biz;$('ba').value=c.addr;$('bf').value=c.foot;$('bh').value=c.head;$('pmode').value=c.pmode;$('ppw').value=c.ppw;$('pcopies').value=String(c.copies);$('pfeed').value=String(c.feed);renderPrinter();renderCloudUI();
+  if(!navigator.bluetooth)$('phelp').textContent='This browser has no Bluetooth printing. Open the file in Chrome on Android, or choose the RawBT method.'}
+$('seedbtn').onclick=()=>importSeed();
+$('bsave').onclick=()=>{db.cfg.biz=$('bz').value.trim()||'MILKANA';db.cfg.addr=$('ba').value.trim();db.cfg.foot=$('bf').value.trim();db.cfg.head=$('bh').value.trim()||'RETURN ITEMS';persist();$('brand').textContent=db.cfg.biz;toast('Saved')};
+$('cp').onclick=()=>{if($('cpw').value!==db.pw)return toast('Current password is wrong');const u=$('nu').value.trim(),p=$('np').value;
+  if(!u&&!p)return toast('Enter a new user ID or password');if(p&&p.length<4)return toast('Password: minimum 4 characters');
+  if(u)db.user=u;if(p)db.pw=p;persist();$('cpw').value=$('nu').value=$('np').value='';toast('Login updated')};
+$('bk').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='milkana-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Download blocked here')}};
+$('rs').onclick=()=>$('rf2').click();
+function restoreFrom(d,msg){ask('Replace all current data with this copy?',()=>{const keep={pw:db.pw,user:db.user,keep:db.keep,cfg:db.cfg};db=normDb(d);Object.assign(db,keep);db.shops.concat(db.items,db.entries,db.tx).forEach(touch);save();renderAll();toast(msg||'Backup restored')})}
+$('rf2').onchange=function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.shops||!d.items||!d.entries)throw 0;restoreFrom(d)}catch(e){toast('Invalid backup file')}};r.readAsText(f);this.value=''};
+$('autobk').onclick=()=>{try{const c=JSON.parse(localStorage.getItem(K+'_auto')||'null');if(!c)return toast('No automatic copy yet');restoreFrom(JSON.parse(c.s),'Automatic copy restored')}catch(e){toast('Automatic copy could not be read')}};
+$('erase').onclick=()=>askPw('Erase data on this phone?','Enter your password. Shops, items and entries on this phone will be removed.',()=>{db.shops=[];db.items=[];db.entries=[];db.tx=[];db.pre={};db.del={};save();renderAll();toast('Data erased from this phone')});
+
+/* ===== cloud: offline-first merge sync, auto-connect ===== */
+let cloud=null;try{cloud=JSON.parse(localStorage.getItem(K+'_cloud'))}catch(e){}
+const cloudUrl=c=>c.type==='firebase'?c.url.replace(/\/+$/,'')+'/milkana.json'+(c.key?'?auth='+encodeURIComponent(c.key):''):c.url;
+const cHead=c=>c.type==='custom'?Object.assign({'Content-Type':'application/json'},c.key?{Authorization:'Bearer '+c.key}:{}):{};
+const clock=()=>new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+function cstat(t){const e=$('cst');e.style.display=cloud?'':'none';e.textContent=t;const s=$('csync');if(s)s.textContent=t}
+async function cget(c){const r=await fetch(cloudUrl(c),{headers:cHead(c)});if(r.status===401||r.status===403)throw new Error('Permission denied – check the secret / database rules');if(r.status===404)return null;if(!r.ok)throw new Error('Server error '+r.status);const t=await r.text();if(!t)return null;const j=JSON.parse(t);return j&&typeof j==='object'?j:null}
+async function cput(c,body){const r=await fetch(cloudUrl(c),{method:'PUT',headers:cHead(c),body:JSON.stringify(body)});if(r.status===401||r.status===403)throw new Error('Permission denied – check the secret / database rules');if(!r.ok)throw new Error('Server error '+r.status)}
+const COLL=['shops','items','entries','tx'];
+function mergeDocs(a,b){
+  const del=Object.assign({},a.del);for(const k in b.del)del[k]=Math.max(del[k]||0,b.del[k]);
+  const m=(x,y)=>{const o={};x.concat(y).forEach(r=>{if(!o[r.id]||(r.u||0)>(o[r.id].u||0))o[r.id]=r});return Object.values(o).filter(r=>!(del[r.id]>=(r.u||0)))};
+  const out={del};COLL.forEach(c=>out[c]=m(a[c],b[c]));return out;
+}
+const umap=d=>{const o={};COLL.forEach(c=>d[c].forEach(r=>o[c+':'+r.id]=r.u||0));for(const k in d.del)o['d:'+k]=d.del[k];return JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]))};
+const docOf=d=>({shops:d.shops,items:d.items,entries:d.entries,tx:d.tx,del:d.del,updated:Date.now()});
+function prune(){
+  if(!db.keep||!cloud){if(!db.keep)db.pre={};return}
+  const cut=addDays(today(),-db.keep),pre={};
+  moves().filter(m=>m.date<cut).forEach(m=>pre[m.shop]=(pre[m.shop]||0)+dl(m));
+  db.entries=db.entries.filter(e=>e.date>=cut);db.tx=db.tx.filter(x=>x.date>=cut);db.pre=pre;
+}
+let pushT=null,syncing=false,again=false,dirty=false;
+async function syncNow(){
+  if(!cloud)return;if(syncing){again=true;return}
+  syncing=true;const ver=db.updated;cstat('☁ Syncing…');
+  try{
+    const remote=normDb(await cget(cloud));
+    const merged=mergeDocs(db,remote);
+    if(umap(remote)!==umap(merged))await cput(cloud,docOf(merged));
+    const fin=mergeDocs(db,merged);
+    COLL.forEach(c=>db[c]=fin[c]);db.del=fin.del;
+    if(db.updated===ver){dirty=false;prune()}else again=true;
+    persist();renderAll(true);cstat('☁ Synced '+clock());
+  }catch(e){cstat('☁ Offline – saved on phone')}
+  syncing=false;if(again){again=false;syncNow()}
+}
+window.addEventListener('online',()=>{if(cloud)syncNow()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloud&&authed)syncNow()});
+setInterval(()=>{if(cloud&&dirty&&!syncing)syncNow()},20000);
+function saveCfg(){try{if(cloud)localStorage.setItem(K+'_cloud',JSON.stringify(cloud));else localStorage.removeItem(K+'_cloud')}catch(e){toast('Cannot remember the connection in this browser')}}
+function renderCloudUI(){
+  const on=!!cloud;$('cform').style.display=on?'none':'';$('cinfo').style.display=on?'':'none';$('cbadge').textContent=on?'Connected':'Not connected';
+  if(on){let h=cloud.url;try{h=new URL(cloud.url).host}catch(e){}$('chost').textContent=(cloud.type==='firebase'?'Firebase: ':'Custom API: ')+h}
+  const fb=$('ctype').value==='firebase';$('curll').textContent=fb?'Database URL':'API URL (GET returns the data, PUT saves it)';$('ckl').textContent=fb?'Database secret (optional)':'Access token (optional)';
+  $('curl').placeholder=fb?'https://your-project-default-rtdb.firebaseio.com':'https://your-server.com/milkana-data';
+  $('keep').value=String(db.keep);$('keep').disabled=!on;
+}
+$('ctype').onchange=renderCloudUI;
+$('keep').onchange=()=>{db.keep=+$('keep').value;save();toast(db.keep?'After each sync, older days are removed from this phone':'Everything stays on this phone')};
+$('cconn').onclick=async()=>{
+  const c={type:$('ctype').value,url:$('curl').value.trim(),key:$('ckey').value.trim()};
+  if(!/^https:\/\/.+/i.test(c.url))return toast('Enter the full https:// URL');
+  $('cconn').disabled=true;$('cconn').textContent='Connecting…';
+  try{await cget(c);cloud=c;saveCfg();$('curl').value=$('ckey').value='';renderCloudUI();toast('Cloud connected – syncing');await syncNow()}
+  catch(e){toast(/Permission|Server/.test(e.message)?e.message:'Could not connect – check the URL and internet')}
+  $('cconn').disabled=false;$('cconn').textContent='Connect';
+};
+$('csyncnow').onclick=async()=>{await syncNow();toast($('cst').textContent)};
+$('cdisc').onclick=()=>askPw('Disconnect cloud storage?','Enter your app password. Data stays on this phone and in the cloud.',()=>{cloud=null;dirty=false;saveCfg();$('cst').style.display='none';renderCloudUI();toast('Cloud disconnected')});
+
+
+/* ===== dashboard drill-down (tap a card to see details) ===== */
+let DR={k:'',f:'',t:''};
+const dRow=(l,rt,c,sub)=>`<div class="rowitem" style="align-items:flex-start"><div><b>${l}</b>${sub?`<div class="small">${sub}</div>`:''}</div><b style="${c?'color:'+c+';':''}white-space:nowrap">${rt}</b></div>`;
+function drill(k,f,t){DR={k,f,t};$('dq').value='';renderDrill();$('dm').classList.add('on');$('dm').scrollTop=0}
+function renderDrill(){
+  const{k,f,t}=DR,one=f===t,q=nkey($('dq').value||''),es=db.entries.filter(inR(f,t)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  const hit=(shop,it)=>!q||nkey(sn(shop)).includes(q)||(it&&nkey(it).includes(q));
+  const dt=d=>one?'':dfmt(d)+' · ';let title='',sub='',h='';
+  if(k==='owe'){
+    title='Who owes you';const end=addDays(t,1);
+    const list=db.shops.map(s=>({s,b:bal(s.id,end)})).filter(x=>x.b>0&&hit(x.s.id)).sort((x,y)=>y.b-x.b),tot=list.reduce((a,x)=>a+x.b,0);
+    sub=`${list.length} shops owe ${rs(tot)} (till ${dfmt(t)}) · tap a shop for its full history`;
+    h=list.map(x=>{const last=(mvIdx().by[x.s.id]||[]).filter(m=>m.paid>0&&m.date<=t).sort((a,b)=>a.date<b.date?1:-1)[0];
+      return `<div class="rowitem" data-a="acct" data-id="${x.s.id}" style="cursor:pointer"><div><b>${esc(x.s.name)}</b><div class="small">${last?'Last paid '+dfmt(last.date)+' · '+rs(last.paid):'Nothing paid yet'}</div></div><b style="color:var(--red)">${rs(x.b)} ›</b></div>`}).join('')||'<div class="empty">Nobody owes you</div>';
+    const pay=moves().filter(m=>m.paid>0&&m.date>=f&&m.date<=t&&hit(m.shop)).sort((a,b)=>a.date<b.date?1:-1);
+    h+=`<div class="sect">Money received ${one?'on this day':'in this period'} · ${rs(pay.reduce((a,m)=>a+m.paid,0))}</div>`+(pay.map(m=>dRow(esc(sn(m.shop)),'+'+rs(m.paid),'#1f7a4d',dfmt(m.date)+(m.note?' · '+esc(m.note):''))).join('')||'<div class="empty">No payments received</div>');
+  }else if(k==='cr'){
+    title=one?(f===today()?"Today's credit":'Credit on this day'):'Credit in this period';
+    const g={};moves().filter(m=>m.date>=f&&m.date<=t&&hit(m.shop)).forEach(m=>{const o=g[m.shop]||(g[m.shop]={b:0,q:0,p:0});o.b+=m.bill;o.q+=m.rc||0;o.p+=m.paid});
+    const L=Object.keys(g).map(id=>({id,...g[id],n:g[id].b-g[id].q-g[id].p})).sort((x,y)=>y.n-x.n),tn=L.reduce((a,x)=>a+x.n,0);
+    sub=`Net ${tn<0?'−':''}${rs(Math.abs(tn))} · bills − returned goods − money received · tap a shop for its history`;
+    h=L.map(x=>`<div class="rowitem" data-a="acct" data-id="${x.id}" style="cursor:pointer"><div><b>${esc(sn(x.id))}</b><div class="small">Bill ${rs(x.b)} · Returned ${rs(x.q)} · Paid ${rs(x.p)}</div></div><b style="color:${x.n>0?'var(--red)':'#1f7a4d'}">${x.n<0?'−':''}${rs(Math.abs(x.n))} ›</b></div>`).join('')||'<div class="empty">No credit activity</div>';
+  }else if(k==='rep'||k==='fun'||k==='dmg'){
+    const g={};let tot=0,amt=0;
+    es.forEach(e=>e.rows.forEach(r=>{if(r[k]>0&&hit(e.shop,r.name)){const o=g[e.shop]||(g[e.shop]={n:0,L:[]});o.n+=r[k];o.L.push({d:e.date,name:r.name,q:r[k],a:r[k]*r.price});tot+=r[k];amt+=r[k]*r.price}}));
+    title=k==='rep'?'Replaced items':k==='dmg'?'Damaged items':'Fungus items';
+    sub=`${tot} items · ${Object.keys(g).length} shops · `+(k==='rep'?'new goods given, no money cut':k==='dmg'?`new goods given, no money cut · your loss ${rs(amt)}`:`company pays ${rs(amt)}`);
+    h=Object.keys(g).sort((a,b)=>g[b].n-g[a].n).map(id=>{const o=g[id];return dRow(esc(sn(id)),o.n+' pcs',null,o.L.map(l=>`${dt(l.d)}${esc(l.name)} × ${l.q}${k==='fun'?' – company pays '+rs(l.a):k==='dmg'?' – loss '+rs(l.a):''}`).join('<br>'))}).join('')||'<div class="empty">None</div>';
+  }else if(k==='ret'){
+    title='Returned items – money cut';let cut=0,n=0;
+    h=es.filter(e=>e.rows.some(r=>r.ret>0)&&hit(e.shop,e.rows.filter(r=>r.ret>0).map(r=>r.name).join(' '))).map(e=>{const L=e.rows.filter(r=>r.ret>0);cut+=e.rv||0;n+=L.reduce((a,r)=>a+r.ret,0);
+      return `<div class="rowitem" style="align-items:flex-start"><div style="flex:1"><b>${esc(sn(e.shop))}</b> <span class="small">${one?'':dfmt(e.date)}</span>${L.map(r=>`<div class="small" style="display:flex;justify-content:space-between;gap:8px"><span>${esc(r.name)} × ${r.ret} @ ₹${fm(r.sp||0)}</span><span style="color:var(--red)">−${rs(r.ret*(r.sp||0))}</span></div>`).join('')}</div><b style="color:var(--red);white-space:nowrap">${e.rv?'−'+rs(e.rv):'₹0'}</b></div>`}).join('')||'<div class="empty">No returns</div>';
+    sub=`${n} items · money cut −${rs(cut)} (at selling price)`;
+  }else{
+    const a=aggList(es),L=(k==='co'?a.A:a.B).filter(x=>!q||nkey(x.name).includes(q)).sort((x,y)=>y.amt-x.amt);
+    title=k==='co'?'Company pays you':'Your own loss';sub=`${L.reduce((x,y)=>x+y.qty,0)} items · ${rs(L.reduce((x,y)=>x+y.amt,0))} at purchase price`+(k==='co'?' · fungus + returns of company items':' · replacements + returns the company does not pay');
+    h=L.map(x=>dRow(esc(x.name),rs(x.amt),null,k==='co'?`${x.fun?'Fungus '+x.fun:''}${x.fun&&x.ret?' + ':''}${x.ret?'Return '+x.ret:''} = ${x.qty} × ₹${fm(x.price)}`:`${[x.rep&&'Replace '+x.rep,x.dmg&&'Damaged '+x.dmg,x.ret&&'Return '+x.ret].filter(Boolean).join(' + ')} = ${x.qty} × ₹${fm(x.price)}`)).join('')||'<div class="empty">None</div>';
+  }
+  $('dtitle').textContent=title+(one?' · '+dfmt(f):'');$('dsub').textContent=sub;$('dbody').innerHTML=h;
+}
+$('dq').oninput=renderDrill;$('dclose').onclick=()=>$('dm').classList.remove('on');
+
+/* PDFs (range aware) */
+const T='border-collapse:collapse;width:100%;margin-bottom:4px',C='border:1px solid #999;padding:4px 6px;font-size:11px;color:#000',R=C+';text-align:right';
+const th=a=>'<tr>'+a.map(x=>`<th style="${(x[1]?R:C+';text-align:left')};background:#eee">${x[0]}</th>`).join('')+'</tr>';
+const td=(a,b)=>'<tr>'+a.map((x,i)=>`<td style="${(b&&b.includes(i))?R:C}">${x}</td>`).join('')+'</tr>';
+const H4=(t,c)=>`<div data-b="1" style="margin:14px 0 4px;background:${c||'#174b3d'};color:#fff;padding:4px 8px;font-weight:bold;font-size:12px">${t}</div>`;
+const wrap=h=>`<div style="font:12px/1.4 Arial,'Noto Sans Malayalam',sans-serif;color:#000;background:#fff;width:740px;padding:10px">${h}</div>`;
+const per=(f,t)=>f===t?'Date: '+dfmt(f):'From '+dfmt(f)+' to '+dfmt(t);
+/* PDF made inside the app (no outside library): report -> picture -> A4 PDF file */
+const PDFW=760,PDFH=Math.round(760*841.89/595.28),PDFM=26,PDFS=2;
+async function htmlToPdfBytes(html){
+  const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-9999px;top:0;width:900px;height:700px;border:0';document.body.appendChild(fr);
+  try{
+    const d=fr.contentDocument;d.open();d.write('<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">'+wrap(html)+'</body></html>');d.close();
+    await new Promise(r=>setTimeout(r,80));
+    const root=d.body.firstElementChild,rt=root.getBoundingClientRect(),H=Math.ceil(rt.height);
+    const cuts=[...root.querySelectorAll('tr')].map(e=>Math.round(e.getBoundingClientRect().bottom-rt.top)).concat([...root.querySelectorAll('[data-b]')].map(e=>Math.round(e.getBoundingClientRect().top-rt.top-6))).filter(v=>v>0).sort((x,y)=>x-y);
+    const CH=PDFH-2*PDFM,starts=[0];let y=0;
+    while(H-y>CH){let cut=y+CH;const ok=cuts.filter(v=>v<=y+CH&&v>y+CH*0.35);if(ok.length)cut=ok[ok.length-1];starts.push(cut);y=cut}
+    const xhtml=new XMLSerializer().serializeToString(root),jp=[];
+    for(let i=0;i<starts.length;i++){
+      const y0=starts[i],y1=i+1<starts.length?starts[i+1]:H,h=Math.max(1,y1-y0);
+      const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${PDFW}" height="${h}"><foreignObject x="0" y="${-y0}" width="${PDFW}" height="${H}">${xhtml}</foreignObject></svg>`;
+      const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('picture failed'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+      const cv=document.createElement('canvas');cv.width=PDFW*PDFS;cv.height=PDFH*PDFS;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,PDFM*PDFS,PDFW*PDFS,h*PDFS);
+      const b64=cv.toDataURL('image/jpeg',0.92).split(',')[1],bin=atob(b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+      jp.push({bytes:u,w:cv.width,h:cv.height});
+    }
+    return buildPdf(jp);
+  }finally{fr.remove()}
+}
+function buildPdf(jp){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const push=v=>{const b=typeof v==='string'?enc.encode(v):v;parts.push(b);len+=b.length};
+  const obj=(n,body)=>{offs[n]=len;push(n+' 0 obj\n'+body+'\nendobj\n')};
+  push('%PDF-1.4\n');const n=jp.length;
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,'<</Type/Pages/Count '+n+'/Kids['+jp.map((_,i)=>(3+3*i)+' 0 R').join(' ')+']>>');
+  jp.forEach((j,i)=>{const pg=3+3*i,ct='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    obj(pg,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</Im0 '+(pg+2)+' 0 R>>>>/Contents '+(pg+1)+' 0 R>>');
+    obj(pg+1,'<</Length '+ct.length+'>>\nstream\n'+ct+'\nendstream');
+    offs[pg+2]=len;push((pg+2)+' 0 obj\n<</Type/XObject/Subtype/Image/Width '+j.w+'/Height '+j.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+j.bytes.length+'>>\nstream\n');push(j.bytes);push('\nendstream\nendobj\n')});
+  const xr=len,total=3*n+3;
+  push('xref\n0 '+total+'\n0000000000 65535 f \n'+offs.slice(1,total).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join(''));
+  push('trailer\n<</Size '+total+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
+  const outp=new Uint8Array(len);let p=0;parts.forEach(b=>{outp.set(b,p);p+=b.length});return outp;
+}
+function savePdf(bytes,name){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
+async function out(html,name){
+  toast('Preparing PDF…');
+  try{const bytes=await htmlToPdfBytes(html);window.__lastPdf={name,bytes};savePdf(bytes,name);toast('PDF ready: '+name);return}catch(e){console.warn('PDF',e)}
+  // fallback 1: html2pdf library (if it loaded); fallback 2: phone print dialog
+  window.scrollTo(0,0);$('pdfbox').innerHTML=wrap(html);const fb=()=>doPrint('pd');
+  if(typeof html2pdf==='undefined')return fb();
+  try{html2pdf().set({margin:8,filename:name,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,scrollY:0,scrollX:0},jsPDF:{unit:'mm',format:'a4'}}).from(wrap(html),'string').save().catch(fb)}catch(e){fb()}
+}
+function pdfReturn(f,t){
+  f=f||$('dd').value||today();t=t||f;const es=db.entries.filter(inR(f,t)),a=aggList(es),mv=moves().filter(inR(f,t));
+  const bill=mv.reduce((x,m)=>x+m.bill,0),paid=mv.reduce((x,m)=>x+m.paid,0),rcv=mv.reduce((x,m)=>x+(m.rc||0),0),before=db.shops.reduce((x,s)=>x+bal(s.id,f),0);
+  const nm=(x,y)=>x.name.toLowerCase()<y.name.toLowerCase()?-1:1;
+  const side=(title,color,L,total)=>`<td style="vertical-align:top;width:50%;padding:0 5px;font:12px Arial,sans-serif">${H4(title,color)}<table style="${T}">${th([['Item'],['Qty',1],['Rate ₹',1],['Amount ₹',1]])}${L.slice().sort(nm).map(r=>td([esc(r.name),r.qty,fm(r.price),fm(r.amt)],[1,2,3])).join('')||td(['—','','',''])}${td(['<b>Total</b>',`<b>${L.reduce((x,r)=>x+r.qty,0)}</b>`,'',`<b>${fm(total)}</b>`],[1,2,3])}</table></td>`;
+  out(`<div style="font-size:18px;font-weight:bold">${esc(db.cfg.biz)} – Total Returns</div><div>${per(f,t)}</div>
+  <table style="width:100%;border-collapse:collapse;margin-top:6px"><tr>${side('Company pays you (fungus + company items)','#174b3d',a.A,a.ta)}${side('Company does not pay – your loss','#a33d35',a.B,a.tb)}</tr></table>
+  ${H4('Credit – all shops together','#555')}<table style="${T}">${th([['Owed before ₹',1],['New bills ₹',1],['Goods returned ₹',1],['Money received ₹',1],['Still to receive ₹',1]])}${td([fm(before),fm(bill),fm(rcv),fm(paid),`<b>${fm(before+bill-rcv-paid)}</b>`],[0,1,2,3,4])}</table>`,`Total-Returns-${f}${f===t?'':'_to_'+t}.pdf`);
+}
+function pdfCredit(f,t){
+  f=f||$('dd').value||today();t=t||f;const mv=sortMv(moves().filter(inR(f,t)));let S=[0,0,0,0,0];
+  const g={};mv.forEach(m=>(g[m.shop]||(g[m.shop]=[])).push(m));
+  const rows=shopsSorted().map(s=>{const l=g[s.id]||[],o=bal(s.id,f),b=l.reduce((x,m)=>x+m.bill,0),p=l.reduce((x,m)=>x+m.paid,0),q=l.reduce((x,m)=>x+(m.rc||0),0),c=o+b-p-q;if(!(o||b||p||q||c))return'';S=[S[0]+o,S[1]+b,S[2]+q,S[3]+p,S[4]+c];return td([esc(s.name),fm(o),fm(b),fm(q),fm(p),`<b>${fm(c)}</b>`],[1,2,3,4,5])}).join('')||td(['—','','','','','']);
+  const hist=shopsSorted().map(s=>{const l=g[s.id]||[],st=bal(s.id,f);if(!l.length&&!st)return'';let run=st;
+    return H4(esc(s.name),'#555')+`<table style="${T}">${th([['Date'],['Details'],['Bill ₹',1],['Returned ₹',1],['Paid ₹',1],['Owes ₹',1]])}`+td(['Before '+dfmt(f),'Owed before','','','',fm(st)],[5])+l.map(m=>{run+=dl(m);return td([dfmt(m.date),esc(m.note),m.bill?fm(m.bill):'',m.rc?fm(m.rc):'',m.paid?fm(m.paid):'',fm(run)],[2,3,4,5])}).join('')+'</table>'}).join('');
+  out(`<div style="font-size:18px;font-weight:bold">${esc(db.cfg.biz)} – Total Credits</div><div>${per(f,t)}</div>
+  ${H4('Shop balances')}<table style="${T}">${th([['Shop'],['Owed before ₹',1],['New bills ₹',1],['Goods returned ₹',1],['Received ₹',1],['Owes now ₹',1]])}${rows}${td(['<b>Total</b>',...S.map(x=>`<b>${fm(x)}</b>`)],[1,2,3,4,5])}</table>
+  ${H4('Shop-wise credit history','#555')}${hist||'<div>—</div>'}`,`Total-Credits-${f}${f===t?'':'_to_'+t}.pdf`);
+}
+
+function renderAll(keepEntry){renderShops();renderItems();renderHome();const a=document.querySelector('.panel.active').id;if(a==='entry'&&!keepEntry)renderEntry();if(a==='accounts')renderAccount();if(a==='settings')renderCloudUI()}
+let appDay=today();
+function entryDirty(){return [...document.querySelectorAll('#er input,#eb,#ep,#erv')].some(x=>x.value)}
+function rollDay(){const t=today();if(t===appDay)return;const old=appDay;appDay=t;if(!authed)return;
+  const onEntry=document.querySelector('.panel.active').id==='entry'&&entryDirty();
+  ['dd','ad'].forEach(id=>{if(!$(id).value||$(id).value===old)$(id).value=t});
+  if(!onEntry&&(!$('ed').value||$('ed').value===old))$('ed').value=t;
+  if(rangeMode)setRange(rangeMode);else if($('rt').value===old)$('rt').value=t;
+  renderAll(onEntry);if(onEntry)edWarn();toast('New day – showing today ('+dfmt(t)+')')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollDay()});window.addEventListener('focus',rollDay);window.addEventListener('pageshow',rollDay);setInterval(rollDay,30000);
+function boot(){appDay=today();autoBackup();$('loginView').style.display='none';$('appView').style.display='block';$('brand').textContent=db.cfg.biz||'MILKANA';if(!$('dd').value)$('dd').value=today();if(!$('ed').value)$('ed').value=today();if(!$('ad').value)$('ad').value=today();setRange('month');renderAll();if(cloud){cstat('☁ Connecting…');syncNow()}}
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(authed)boot();
+</script></body></html>
